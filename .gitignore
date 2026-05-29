@@ -91,3 +91,11 @@ apps/multiplatform/.kotlin/sessions
 store_service.ini
 # a local ini under its name before the store service rename holds the same secrets
 badge_service.ini
+
+.claude/settings.local.json
+.claude/*.local.json
+.claude/*.*~
+
+# Claude Code — transient session files (if Claude Code ever drops them in-tree)
+.claude/sessions/
+.claude/.cache/
