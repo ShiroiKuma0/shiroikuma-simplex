@@ -1,6 +1,7 @@
 package chat.simplex.common.views.helpers
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
@@ -73,7 +74,8 @@ class AlertManager {
             buttons()
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -106,7 +108,8 @@ class AlertManager {
             }
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -127,7 +130,8 @@ class AlertManager {
             buttons()
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -178,7 +182,8 @@ class AlertManager {
             AlertContent(text?.let { AnnotatedString(it) }, hostDevice, true, onCopy = onCopy, content = buttonRow)
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -214,7 +219,8 @@ class AlertManager {
             }
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -263,7 +269,8 @@ class AlertManager {
             }
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -283,7 +290,8 @@ class AlertManager {
             }
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -434,7 +442,8 @@ class AlertManager {
             }
           }
         },
-        shape = RoundedCornerShape(corner = CornerSize(25.dp))
+        shape = alertDialogShape,
+        modifier = Modifier.alertDialogBorder()
       )
     }
   }
@@ -451,15 +460,24 @@ class AlertManager {
 }
 
 @Composable
-private fun AlertDialogWithUriHandler(onDismissRequest: () -> Unit, title: (@Composable () -> Unit)? = null, buttons: @Composable () -> Unit, shape: Shape) {
+private fun AlertDialogWithUriHandler(onDismissRequest: () -> Unit, title: (@Composable () -> Unit)? = null, buttons: @Composable () -> Unit, shape: Shape, modifier: Modifier = Modifier) {
   val uriHandler = LocalUriHandler.current
   AlertDialog(
     onDismissRequest = onDismissRequest,
     title = title,
     buttons = { CompositionLocalProvider(LocalUriHandler provides uriHandler, content = buttons) },
-    shape = shape
+    shape = shape,
+    modifier = modifier
   )
 }
+// downstream (shiroikuma): every alert dialog is drawn with an accent border. On the black-yellow
+// theme the dialog surface is the same colour as the scrimmed screen behind it, so without one the
+// dialog has no visible edge at all (the export/import result dialogs in ShiroikumaUIExim set the
+// precedent). Shared by every AlertDialog here and by the service notices in SimplexService.
+val alertDialogShape = RoundedCornerShape(corner = CornerSize(25.dp))
+
+@Composable
+fun Modifier.alertDialogBorder(shape: Shape = alertDialogShape): Modifier = border(2.dp, MaterialTheme.colors.primary, shape)
 
 private fun alertTitle(title: String): (@Composable () -> Unit)? {
   return {
