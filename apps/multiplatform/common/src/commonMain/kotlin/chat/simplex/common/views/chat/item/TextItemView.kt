@@ -391,7 +391,7 @@ fun itemPrefixText(ci: ChatItem): String = when (val mc = ci.content.msgContent)
 
 fun itemPrefix(ci: ChatItem): AnnotatedString? =
   if (ci.content.msgContent is MsgContent.MCReport) buildAnnotatedString {
-    withStyle(SpanStyle(color = Color.Red, fontStyle = FontStyle.Italic)) { append(itemPrefixText(ci)) }
+    withStyle(SpanStyle(color = SkRed, fontStyle = FontStyle.Italic)) { append(itemPrefixText(ci)) }
   } else null
 
 // Text transformations in MarkdownText must match segmentDisplayText above

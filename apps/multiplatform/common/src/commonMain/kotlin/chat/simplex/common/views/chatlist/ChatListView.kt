@@ -1,5 +1,7 @@
 package chat.simplex.common.views.chatlist
 
+import chat.simplex.common.ui.sk.Icon
+import chat.simplex.common.ui.sk.Button
 import LocalCardScreen
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.*
@@ -22,7 +24,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.*
-import dev.icerock.moko.resources.compose.painterResource
+import chat.simplex.common.ui.sk.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -539,7 +541,7 @@ private fun ConnectButton(text: String, onClick: () -> Unit) {
     contentPadding = PaddingValues(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF),
     modifier = Modifier.height(42.dp)
   ) {
-    Text(text, color = Color.White)
+    Text(text)
   }
 }
 
@@ -579,7 +581,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
         Icon(
           painterResource(MR.images.ic_report_filled),
           generalGetString(MR.strings.chat_is_stopped_indication),
-          tint = Color.Red,
+          tint = SkRed,
         )
       }
     }

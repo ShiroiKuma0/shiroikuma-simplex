@@ -1,6 +1,11 @@
 package chat.simplex.common.views.helpers
 
 import androidx.compose.foundation.clickable
+import chat.simplex.common.ui.sk.Icon
+import LocalSkDialogActions
+import chat.simplex.common.ui.sk.TextButton
+import chat.simplex.common.ui.theme.SkRole
+import chat.simplex.common.ui.theme.skRole
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -35,7 +40,7 @@ import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.*
 import chat.simplex.res.*
 import dev.icerock.moko.resources.StringResource
-import dev.icerock.moko.resources.compose.painterResource
+import chat.simplex.common.ui.sk.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,10 +76,11 @@ class AlertManager {
         title = alertTitle(title),
         buttons = {
           AlertContent(text, null, extraPadding = true) {
-            buttons()
+            CompositionLocalProvider(LocalSkDialogActions provides true) { buttons() }
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -100,15 +106,16 @@ class AlertManager {
         buttons = {
           if (parseHtml) {
             AlertContent(text, hostDevice, extraPadding = true, textAlign = textAlign, belowTextContent = belowTextContent, onCopy = onCopy) {
-              buttons()
+              CompositionLocalProvider(LocalSkDialogActions provides true) { buttons() }
             }
           } else {
             AlertContent(text?.let { AnnotatedString(it) }, hostDevice, extraPadding = true, onCopy = onCopy) {
-              buttons()
+              CompositionLocalProvider(LocalSkDialogActions provides true) { buttons() }
             }
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -127,10 +134,11 @@ class AlertManager {
         title = alertTitle(title),
         buttons = {
           AlertContent(text, hostDevice, extraPadding = true) {
-            buttons()
+            CompositionLocalProvider(LocalSkDialogActions provides true) { buttons() }
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -173,7 +181,7 @@ class AlertManager {
               TextButton(onClick = {
                 onConfirm?.invoke()
                 hideAlert()
-              }, Modifier.focusRequester(focusRequester)) { Text(confirmText, color = if (destructive) MaterialTheme.colors.error else Color.Unspecified) }
+              }, Modifier.focusRequester(focusRequester), main = true, destructive = destructive) { Text(confirmText) }
             }
           }
           if (parseHtml) {
@@ -183,6 +191,7 @@ class AlertManager {
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -215,11 +224,12 @@ class AlertManager {
               TextButton(onClick = {
                 onConfirm?.invoke()
                 hideAlert()
-              }) { Text(confirmText, color = if (destructive) Color.Red else Color.Unspecified, textAlign = TextAlign.End) }
+              }, main = true, destructive = destructive) { Text(confirmText, textAlign = TextAlign.End) }
             }
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -262,14 +272,16 @@ class AlertManager {
                   onConfirm?.invoke()
                   hideAlert()
                 },
-                Modifier.focusRequester(focusRequester)
+                Modifier.focusRequester(focusRequester),
+                main = true
               ) {
-                Text(confirmText, color = Color.Unspecified)
+                Text(confirmText)
               }
             }
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -291,6 +303,7 @@ class AlertManager {
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -420,7 +433,7 @@ class AlertManager {
                   TextButton(onClick = {
                     onConfirm.invoke()
                     hideAlert()
-                  }, Modifier.focusRequester(focusRequester)) {
+                  }, Modifier.focusRequester(focusRequester), main = true) {
                     Text(confirmText)
                   }
                 }
@@ -443,6 +456,7 @@ class AlertManager {
           }
         },
         shape = alertDialogShape,
+        backgroundColor = skRole(SkRole.DIALOG_GROUND),
         modifier = Modifier.alertDialogBorder()
       )
     }
@@ -477,7 +491,7 @@ private fun AlertDialogWithUriHandler(onDismissRequest: () -> Unit, title: (@Com
 val alertDialogShape = RoundedCornerShape(corner = CornerSize(25.dp))
 
 @Composable
-fun Modifier.alertDialogBorder(shape: Shape = alertDialogShape): Modifier = border(2.dp, MaterialTheme.colors.primary, shape)
+fun Modifier.alertDialogBorder(shape: Shape = alertDialogShape): Modifier = border(2.dp, skRole(SkRole.DIALOG_FRAME), shape)
 
 private fun alertTitle(title: String): (@Composable () -> Unit)? {
   return {
@@ -485,7 +499,8 @@ private fun alertTitle(title: String): (@Composable () -> Unit)? {
       title,
       Modifier.fillMaxWidth(),
       textAlign = TextAlign.Center,
-      fontSize = 20.sp
+      fontSize = 20.sp,
+      color = skRole(SkRole.DIALOG_TITLE)
     )
   }
 }
@@ -522,7 +537,7 @@ private fun AlertContent(
                 Modifier.fillMaxWidth(),
                 fontSize = 16.sp,
                 textAlign = textAlign,
-                color = MaterialTheme.colors.secondary,
+                color = skRole(SkRole.DIALOG_TEXT),
                 inlineContent = copyIconContent(onCopy)
               )
             }
@@ -561,7 +576,7 @@ private fun AlertContent(text: AnnotatedString?, hostDevice: Pair<Long?, String>
                 Modifier.fillMaxWidth().padding(start = DEFAULT_PADDING, end = DEFAULT_PADDING, bottom = DEFAULT_PADDING * 1.5f),
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colors.secondary,
+                color = skRole(SkRole.DIALOG_TEXT),
                 inlineContent = copyIconContent(onCopy)
               )
             }

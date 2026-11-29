@@ -1,5 +1,6 @@
 package chat.simplex.common.views.chatlist
 
+import chat.simplex.common.ui.sk.Icon
 import SectionItemView
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -13,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import dev.icerock.moko.resources.compose.painterResource
+import chat.simplex.common.ui.sk.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
@@ -273,7 +274,7 @@ fun ChatPreviewView(
       val prefix = when (ci.content.msgContent) {
         is MsgContent.MCReport ->
           buildAnnotatedString {
-            withStyle(SpanStyle(color = Color.Red, fontStyle = FontStyle.Italic)) {
+            withStyle(SpanStyle(color = SkRed, fontStyle = FontStyle.Italic)) {
               append(itemPrefixText(ci))
             }
           }
@@ -345,8 +346,8 @@ fun ChatPreviewView(
         ) {
           Image(image, null, Modifier.desktopModifyBlurredState(blurred, noMenu).privacyBlur(fullSize = false, image, blurred, chatViewScrollState.collectAsState()), contentScale = ContentScale.Crop)
         }
-        Box(Modifier.align(Alignment.TopEnd).size(15.sp.toDp()).background(Color.Black.copy(0.25f), CircleShape), contentAlignment = Alignment.Center) {
-          Icon(painterResource(MR.images.ic_arrow_outward), null, Modifier.size(13.sp.toDp()), tint = Color.White)
+        Box(Modifier.align(Alignment.TopEnd).size(15.sp.toDp()).background(SkScrim.copy(0.25f), CircleShape), contentAlignment = Alignment.Center) {
+          Icon(painterResource(MR.images.ic_arrow_outward), null, Modifier.size(13.sp.toDp()), tint = SkOnMedia)
         }
       }
       is MsgContent.MCImage -> SmallContentPreview {
@@ -521,7 +522,7 @@ fun ChatPreviewView(
                     Icon(
                       painterResource(attentionIcon),
                       contentDescription = generalGetString(MR.strings.notifications),
-                      tint = Color.White,
+                      tint = SkOnMedia,
                       modifier = Modifier.widthIn(max = 14.sp.toDp()).requiredSize(badgeIconSize.toDp())
                     )
                   }
@@ -629,7 +630,7 @@ fun UnreadBadge(
 ) {
   Text(
     text,
-    color = Color.White,
+    color = SkOnMedia,
     fontSize = 10.sp,
     style = TextStyle(textAlign = TextAlign.Center),
     modifier = Modifier

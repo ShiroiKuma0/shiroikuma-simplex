@@ -1,5 +1,6 @@
 package chat.simplex.common.views.chat.group
 
+import chat.simplex.common.ui.sk.Icon
 import CARD_PADDING
 import InfoRow
 import LocalCardScreen
@@ -31,7 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
-import dev.icerock.moko.resources.compose.painterResource
+import chat.simplex.common.ui.sk.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -376,7 +377,7 @@ fun removeMemberAlert(rhId: Long?, groupInfo: GroupInfo, mem: GroupMember) {
             AlertManager.shared.hideAlert()
             removeMembers(rhId, groupInfo, listOf(mem.groupMemberId), withMessages = false)
           }) {
-            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
           }
           SectionItemView({
             AlertManager.shared.hideAlert()
@@ -398,13 +399,13 @@ fun removeMemberAlert(rhId: Long?, groupInfo: GroupInfo, mem: GroupMember) {
             AlertManager.shared.hideAlert()
             removeMembers(rhId, groupInfo, listOf(mem.groupMemberId), withMessages = false)
           }) {
-            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
           }
           SectionItemView({
             AlertManager.shared.hideAlert()
             removeMembers(rhId, groupInfo, listOf(mem.groupMemberId), withMessages = true)
           }) {
-            Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+            Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
           }
           SectionItemView({
             AlertManager.shared.hideAlert()
@@ -429,13 +430,13 @@ fun removeMemberAlert(rhId: Long?, groupInfo: GroupInfo, mem: GroupMember) {
             AlertManager.shared.hideAlert()
             removeMembers(rhId, groupInfo, listOf(mem.groupMemberId), withMessages = false)
           }) {
-            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+            Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
           }
           SectionItemView({
             AlertManager.shared.hideAlert()
             removeMembers(rhId, groupInfo, listOf(mem.groupMemberId), withMessages = true)
           }) {
-            Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+            Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
           }
           SectionItemView({
             AlertManager.shared.hideAlert()
@@ -467,13 +468,13 @@ internal fun removeMembersAlert(rhId: Long?, groupInfo: GroupInfo, members: List
           AlertManager.shared.hideAlert()
           removeMembers(rhId, groupInfo, memberIds, withMessages = false, onSuccess = onSuccess)
         }) {
-          Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+          Text(generalGetString(MR.strings.remove_member_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
         }
         SectionItemView({
           AlertManager.shared.hideAlert()
           removeMembers(rhId, groupInfo, memberIds, withMessages = true, onSuccess = onSuccess)
         }) {
-          Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+          Text(generalGetString(MR.strings.remove_member_delete_messages_confirmation), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
         }
         SectionItemView({
           AlertManager.shared.hideAlert()
@@ -1146,12 +1147,12 @@ private fun GroupReportsButton(chat: Chat, onClick: () -> Unit) {
     painterResource(if (chat.chatStats.reportsCount > 0) MR.images.ic_flag_filled else MR.images.ic_flag),
     stringResource(MR.strings.group_reports_member_reports),
     click = onClick,
-    iconColor = (if (chat.chatStats.reportsCount > 0) Color.Red else MaterialTheme.colors.secondary)
+    iconColor = (if (chat.chatStats.reportsCount > 0) SkRed else MaterialTheme.colors.secondary)
   ) {
     if (chat.chatStats.reportsCount > 0) {
       UnreadBadge(
         text = unreadCountStr(chat.chatStats.reportsCount),
-        backgroundColor = Color.Red
+        backgroundColor = SkRed
       )
     }
   }
@@ -1313,7 +1314,7 @@ private fun DropDownMenuForMember(rhId: Long?, member: GroupMember, groupInfo: G
           })
         }
         if (selectedItems.value == null && member.memberRole < GroupMemberRole.Moderator) {
-          Divider()
+          chat.simplex.common.ui.sk.SkMenuDivider() // downstream (shiroikuma): the menu's own divider
           SelectItemAction(showMenu) { toggleItemSelection(member.groupMemberId, selectedItems) }
         }
       }
@@ -1469,8 +1470,8 @@ private fun LeaveGroupButton(titleId: StringResource, onClick: () -> Unit) {
     painterResource(MR.images.ic_logout),
     stringResource(titleId),
     onClick,
-    iconColor = Color.Red,
-    textColor = Color.Red
+    iconColor = SkRed,
+    textColor = SkRed
   )
 }
 
@@ -1480,8 +1481,8 @@ private fun DeleteGroupButton(titleId: StringResource, onClick: () -> Unit) {
     painterResource(MR.images.ic_delete),
     stringResource(titleId),
     onClick,
-    iconColor = Color.Red,
-    textColor = Color.Red
+    iconColor = SkRed,
+    textColor = SkRed
   )
 }
 
