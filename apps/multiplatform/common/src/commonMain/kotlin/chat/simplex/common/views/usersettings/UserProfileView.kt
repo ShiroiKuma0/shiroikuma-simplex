@@ -71,6 +71,8 @@ fun UserProfileLayout(
   val description = remember { mutableStateOf(profile.description ?: "") }
   val chosenImage = rememberSaveable { mutableStateOf<URI?>(null) }
   val profileImage = rememberSaveable { mutableStateOf(profile.image) }
+  val skPicker = rememberSkAvatarPicker()
+  val pickPicture = skPicker.launch
   val scope = rememberCoroutineScope()
   val scrollState = rememberScrollState()
   val keyboardState by getKeyboardState()
@@ -170,6 +172,16 @@ fun UserProfileLayout(
             Modifier
               .fillMaxWidth()
           ) {
+            // downstream (shiroikuma): a picked picture first gets its cutout, here in the page
+            val skPending = skPicker.picked.value
+            if (skPending != null) {
+              SkAvatarCutout(
+                skPending,
+                use = { cut -> profileImage.value = resizeImageToStrSize(cut, maxDataSize = 12500); skPicker.picked.value = null },
+                cancel = { skPicker.picked.value = null }
+              )
+              Spacer(Modifier.height(24.dp))
+            } else {
             Box(
               Modifier
                 .fillMaxWidth()
@@ -178,13 +190,22 @@ fun UserProfileLayout(
             ) {
               Box(contentAlignment = Alignment.TopEnd) {
                 Box(contentAlignment = Alignment.Center) {
-                  ProfileImage(90.dp, profileImage.value, color = MaterialTheme.colors.secondary.copy(alpha = 0.1f), modifier = Modifier.centeredIn(108.dp))
-                  EditImageButton { scope.launch { bottomSheetModalState.show() } }
+                  // downstream (shiroikuma): a true circle, whatever the shape setting
+                  Box(Modifier.centeredIn(108.dp)) {
+                    SkRoundProfileImage(90.dp, profileImage.value) { ProfileImage(90.dp, null, color = MaterialTheme.colors.secondary.copy(alpha = 0.1f)) }
+                  }
+                  // downstream (shiroikuma): the file browser and the cutout page instead of the camera / gallery sheet
+                  EditImageButton { pickPicture() }
                 }
                 if (profileImage.value != null) {
                   DeleteImageButton { profileImage.value = null }
                 }
               }
+            }
+            // downstream (shiroikuma): a pill that can be seen — the camera icon above is accent on accent over the placeholder
+            Box(Modifier.fillMaxWidth().padding(bottom = 24.dp), contentAlignment = Alignment.Center) {
+              chat.simplex.common.ui.sk.SkPill(stringResource(MR.strings.sk_ui_own_avatar_choose), onClick = { pickPicture() }, main = true)
+            }
             }
             Row(Modifier.padding(bottom = DEFAULT_PADDING_HALF).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
               Text(

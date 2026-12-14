@@ -249,3 +249,16 @@ fun BufferedImage.hasAlpha(): Boolean {
   }
   return false
 }
+
+actual fun skCropSquare(image: ImageBitmap, left: Int, top: Int, side: Int, out: Int): ImageBitmap {
+  val cut = ImageBitmap(out, out)
+  androidx.compose.ui.graphics.Canvas(cut).drawImageRect(
+    image,
+    srcOffset = androidx.compose.ui.unit.IntOffset(left, top),
+    srcSize = androidx.compose.ui.unit.IntSize(side, side),
+    dstOffset = androidx.compose.ui.unit.IntOffset.Zero,
+    dstSize = androidx.compose.ui.unit.IntSize(out, out),
+    paint = androidx.compose.ui.graphics.Paint()
+  )
+  return cut
+}

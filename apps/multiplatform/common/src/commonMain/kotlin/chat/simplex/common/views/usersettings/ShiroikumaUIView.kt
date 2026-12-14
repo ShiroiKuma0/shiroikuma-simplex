@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -664,7 +665,6 @@ private fun FontSection() {
 private fun ChatListSection() {
   UIColorRow(1, tr(MR.strings.sk_ui_contact_name), appPrefs.chatListNameColor, AppPreferences.DEFAULT_SHIROIKUMA_YELLOW, MR.images.ic_person, skRole(SkRole.ICON_CONTACT))
   UISwitchRow(1, tr(MR.strings.sk_ui_show_private_notes), appPrefs.showPrivateNotes)
-  UIFloatSliderRow(1, tr(MR.strings.sk_ui_avatar_radius), appPrefs.profileImageCornerRadius, 0f..50f) { "${it.roundToInt()}" }
   ChatListPreviewRow(1)
 }
 
@@ -687,6 +687,10 @@ private fun BubblesSection() {
   UISubheading(tr(MR.strings.sk_ui_sender), 1)
   UIFloatSliderRow(2, tr(MR.strings.sk_ui_sender_icon_size), appPrefs.bubbleSenderIconSize, 12f..48f) { "${it.roundToInt()} dp" }
   UIFloatSliderRow(2, tr(MR.strings.sk_ui_sender_name_size), appPrefs.bubbleSenderNameSize, 10f..24f) { "${it.roundToInt()} sp" }
+  UISubheading(tr(MR.strings.sk_ui_own_avatar), 1)
+  PagePill(2, tr(MR.strings.sk_ui_own_avatar_open), tr(MR.strings.sk_ui_own_avatar_desc), MR.images.ic_photo_camera, opens = true) {
+    ModalManager.start.showModal { SkOwnAvatarView() }
+  }
   BubblePreview(1)
 }
 
@@ -1329,4 +1333,98 @@ private fun diagPurgeText(s: ShiroikumaDiag.Summary): String = buildString {
   s.kinds.forEach { (kind, k) -> append("\n• ").append(line.format(kind, k[0], diagSize(k[1]))) }
   append("\n")
   s.days.forEach { (day, span) -> append("\n• $day  ${diagWhen(span[0], "HH:mm")} – ${diagWhen(span[1], "HH:mm")}") }
+}
+
+// ───────────────────────── an avatar of one's own making ─────────────────────────
+
+/** The row on a contact's or a member's page that opens [SkLocalAvatarView]. */
+@Composable
+fun SkLocalAvatarButton(key: String, name: String) {
+  SettingsActionItem(
+    painterResource(MR.images.ic_edit),
+    stringResource(MR.strings.sk_avatar_local),
+    click = { ModalManager.end.showModal { SkLocalAvatarView(key, name) } }
+  )
+}
+
+/**
+ * One character and a font: the avatar this contact or member has on this device (SkLocalAvatar.kt).
+ * Every change is kept at once; an empty field removes the avatar.
+ */
+@Composable
+fun SkLocalAvatarView(key: String, name: String) {
+  ColumnWithScrollBar {
+    AppBarTitle(tr(MR.strings.sk_avatar_local))
+    val saved = SkLocalAvatars.get(key)
+    // The field keeps what is typed, so an input method can compose; the avatar takes its first character.
+    var text by rememberSaveable { mutableStateOf(saved?.glyph ?: "") }
+    var font by rememberSaveable { mutableStateOf(saved?.font) }
+    var fonts by remember { mutableStateOf(installedFonts()) }
+    var zoom by rememberSaveable { mutableStateOf(saved?.zoom ?: 1f) }
+    var border by rememberSaveable { mutableStateOf(saved?.border ?: true) }
+    fun store() = SkLocalAvatars.set(key, SkLocalAvatars.firstGlyph(text).let { if (it.isEmpty()) null else SkLocalAvatar(it, font, zoom, border) })
+
+    Row(Modifier.fillMaxWidth().padding(horizontal = BASE_PADDING, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      val glyph = SkLocalAvatars.firstGlyph(text)
+      if (glyph.isNotEmpty()) SkGlyphAvatar(96.dp, SkLocalAvatar(glyph, font, zoom, border))
+      else Box(Modifier.size(96.dp).border(1.dp, skRole(SkRole.DIM_GOLD), CircleShape))
+      Spacer(Modifier.width(16.dp))
+      Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = skRole(SkRole.HEADING), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+    UINote(0, tr(MR.strings.sk_avatar_local_desc))
+
+    UISubheading(tr(MR.strings.sk_avatar_local_char), 0)
+    OutlinedTextField(
+      value = text,
+      onValueChange = { text = it; store() },
+      modifier = Modifier.padding(horizontal = BASE_PADDING, vertical = 6.dp).width(160.dp),
+      singleLine = true,
+      textStyle = LocalTextStyle.current.copy(fontSize = 22.sp, color = skRole(SkRole.PAGE_LABEL)),
+      colors = TextFieldDefaults.outlinedTextFieldColors(
+        focusedBorderColor = MaterialTheme.colors.primary,
+        unfocusedBorderColor = skRole(SkRole.DIM_GOLD),
+        cursorColor = MaterialTheme.colors.primary
+      )
+    )
+    UINote(0, tr(MR.strings.sk_avatar_local_char_desc))
+
+    UIRow(0, MR.images.ic_arrows_left_right, tr(MR.strings.sk_avatar_local_zoom), tint = skRole(SkRole.ICON_CONNECT), labelWeight = 0.5f) {
+      Slider(
+        zoom.coerceIn(SK_GLYPH_ZOOM_MIN, SK_GLYPH_ZOOM_MAX),
+        onValueChange = { zoom = it; store() },
+        Modifier.weight(0.5f).padding(horizontal = 6.dp),
+        valueRange = SK_GLYPH_ZOOM_MIN..SK_GLYPH_ZOOM_MAX
+      )
+      Text("${(zoom * 100).roundToInt()}%", Modifier.widthIn(min = 48.dp), fontSize = NOTE_SIZE, textAlign = TextAlign.End, color = skRole(SkRole.PAGE_LABEL))
+    }
+    UIRow(0, MR.images.ic_toggle_on, tr(MR.strings.sk_avatar_local_border), tint = skRole(SkRole.ICON_CONNECT), click = { border = !border; store() }) {
+      DefaultSwitch(checked = border, onCheckedChange = { border = it; store() })
+    }
+
+    UISubheading(tr(MR.strings.sk_ui_font), 0)
+    FontOptionRow(tr(MR.strings.sk_ui_font_default), null, selected = font.isNullOrEmpty()) { font = null; store() }
+    fonts.forEach { f ->
+      FontOptionRow(f.nameWithoutExtension, f, selected = font == f.name) { font = f.name; store() }
+    }
+    val importFontLauncher = rememberFileChooserLauncher(true) { to: URI? ->
+      val added = if (to != null) saveFontFile(to) else null
+      if (added != null) {
+        fonts = installedFonts()
+        font = added
+        store()
+      }
+    }
+    PagePill(0, tr(MR.strings.sk_ui_font_add), tr(MR.strings.sk_ui_font_add_desc), MR.images.ic_add, main = true, opens = true) {
+      withLongRunningApi { importFontLauncher.launch("*/*") }
+    }
+    if (saved != null) {
+      PagePill(0, tr(MR.strings.sk_avatar_local_remove), icon = MR.images.ic_delete, destructive = true) {
+        text = ""
+        zoom = 1f
+        border = true
+        SkLocalAvatars.set(key, null)
+      }
+    }
+    SectionBottomSpacer()
+  }
 }

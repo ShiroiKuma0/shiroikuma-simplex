@@ -50,6 +50,14 @@ import kotlin.math.roundToInt
 
 @Composable
 fun ChatInfoImage(chatInfo: ChatInfo, size: Dp, iconColor: Color = MaterialTheme.colors.secondaryVariant, shadow: Boolean = false, modifier: Modifier = Modifier) {
+  // downstream (shiroikuma): the avatar one gave this contact oneself wins over the contact's picture
+  if (chatInfo is ChatInfo.Direct) {
+    val local = SkLocalAvatars.get(SkLocalAvatars.contactKey(chatInfo.contact.contactId))
+    if (local != null) {
+      SkGlyphAvatar(size, local, modifier)
+      return
+    }
+  }
   val icon =
     when (chatInfo) {
       is ChatInfo.Group -> chatInfo.groupInfo.chatIconName
@@ -296,8 +304,9 @@ fun ProfileIconModifier(size: Dp, blurred: Boolean = false): Modifier = Modifier
 
 @Composable
 private fun Modifier.profileIconShape(size: Dp, blurred: Boolean): Modifier {
-  val percent = remember { appPreferences.profileImageCornerRadius.state }
-  val r = max(0f, percent.value)
+  // downstream (shiroikuma, 白い熊 2026-12-14): avatars are circles everywhere; the shape setting
+  // (kept in the profile's theme in the database, so no default reaches it) is no longer read.
+  val r = 50f
   val m1 = when {
     r >= 50 ->
       clip(CircleShape)
@@ -322,8 +331,9 @@ private fun Modifier.insetTo(ratio: Float): Modifier = layout { measurable, cons
 
 @Composable
 fun profileImageShape(image: String?, size: Dp): Shape {
-  val percent = remember { appPreferences.profileImageCornerRadius.state }
-  val r = max(0f, percent.value)
+  // downstream (shiroikuma, 白い熊 2026-12-14): avatars are circles everywhere; the shape setting
+  // (kept in the profile's theme in the database, so no default reaches it) is no longer read.
+  val r = 50f
   return when {
     image == null || r >= 50 -> CircleShape
     r <= 0 -> InsetSquareShape(squareToCircleRatio, 0.dp)
