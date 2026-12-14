@@ -122,3 +122,11 @@ private fun imageFileDescriptor(uri: URI): Int? =
     Log.e(TAG, "imageFileDescriptor error: ${e.stackTraceToString()}")
     null
   }
+
+actual fun skCropSquare(image: ImageBitmap, left: Int, top: Int, side: Int, out: Int): ImageBitmap {
+  val src = image.asAndroidBitmap()
+  // A hardware bitmap cannot be read by software: take a copy that can.
+  val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && src.config == Bitmap.Config.HARDWARE) src.copy(Bitmap.Config.ARGB_8888, false) else src
+  val cut = Bitmap.createBitmap(soft, left, top, side, side)
+  return (if (out != side) Bitmap.createScaledBitmap(cut, out, out, true) else cut).asImageBitmap()
+}

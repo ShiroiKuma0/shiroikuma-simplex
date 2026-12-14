@@ -617,6 +617,8 @@ fun ChatInfoLayout(
           }
         }
       }
+      // downstream (shiroikuma): an avatar of one's own making for this contact, kept on this device
+      SkLocalAvatarButton(SkLocalAvatars.contactKey(contact.contactId), contact.chatViewName)
     }
     SectionDividerSpaced()
 

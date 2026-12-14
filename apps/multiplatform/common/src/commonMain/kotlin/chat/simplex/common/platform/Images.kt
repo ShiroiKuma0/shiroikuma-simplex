@@ -94,3 +94,10 @@ fun Base64AsyncImage(
     )
   }
 }
+
+/**
+ * downstream (shiroikuma): the square [side] × [side] at ([left], [top]) of [image], scaled to
+ * [out] × [out]. A platform function because a picture decoded on Android may be a hardware
+ * bitmap, which a software canvas refuses to draw.
+ */
+expect fun skCropSquare(image: ImageBitmap, left: Int, top: Int, side: Int, out: Int): ImageBitmap

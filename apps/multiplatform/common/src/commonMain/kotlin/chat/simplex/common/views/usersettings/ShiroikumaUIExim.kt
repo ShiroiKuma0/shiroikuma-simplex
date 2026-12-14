@@ -232,6 +232,7 @@ private fun UiEximCategory.specs(): List<PrefSpec> = when (this) {
     PrefSpec.Bool("chatItemTail", appPrefs.chatItemTail),
     PrefSpec.Flt("bubbleSenderIconSize", appPrefs.bubbleSenderIconSize),
     PrefSpec.Flt("bubbleSenderNameSize", appPrefs.bubbleSenderNameSize),
+    PrefSpec.Str("skOwnAvatar", appPrefs.skOwnAvatar),
   )
   UiEximCategory.CHAT_VIEW -> listOf(
     PrefSpec.Bool("chatDateBold", appPrefs.chatDateBold),

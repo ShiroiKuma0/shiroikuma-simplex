@@ -32,6 +32,7 @@ import chat.simplex.common.model.ChatModel.controller
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.chat.*
 import chat.simplex.common.views.helpers.*
+import chat.simplex.common.views.usersettings.SkLocalAvatarButton
 import chat.simplex.common.views.newchat.*
 import chat.simplex.common.views.usersettings.SettingsActionItem
 import chat.simplex.common.model.GroupInfo
@@ -478,6 +479,11 @@ fun GroupMemberInfoLayout(
       horizontalArrangement = Arrangement.Center
     ) {
       GroupMemberInfoHeader(member)
+    }
+    // downstream (shiroikuma): an avatar of one's own making for this member, kept on this device
+    SectionDividerSpaced()
+    SectionView {
+      SkLocalAvatarButton(SkLocalAvatars.memberKey(member.groupMemberId), member.chatViewName)
     }
     SectionDividerSpaced()
 
@@ -938,6 +944,12 @@ fun MemberProfileImage(
   async: Boolean = false,
   modifier: Modifier = Modifier
 ) {
+  // downstream (shiroikuma): the avatar one gave this member oneself wins over the member's picture
+  val local = SkLocalAvatars.get(SkLocalAvatars.memberKey(mem.groupMemberId))
+  if (local != null) {
+    SkGlyphAvatar(size, local, modifier)
+    return
+  }
   ProfileImage(
     size = size,
     image = mem.image,
