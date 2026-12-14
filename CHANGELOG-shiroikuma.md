@@ -2,6 +2,34 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## 7.1.8+013 — 2026-12-14
+
+Built on upstream **v7.1.8**, the same base as `7.1.8+000`. Builds `+001` to `+012` were the steps of this one line of work and were not released.
+
+### 白い熊 SimpleX
+
+#### Whose message it is, at a glance
+Outlined bubbles on the left and on the right were hard to tell apart. The rule is the one of 白い熊 GNU Jami.
+
+- **Every message carries its sender's avatar on its outer side border**: a contact's or a group member's on the left border, one's own on the right, a quarter of the way from the top to the middle of the message. The avatars there are always round. On a message lower than the avatar it stands in the middle.
+- **On every kind of message**: text, files, pictures, videos, quoted and forwarded messages. Beside a message without a frame — an emoji, a voice message, a call entry, a deleted message, a group invitation — the avatar stands next to it instead of on it.
+- **The text of a bubble moves in** on the avatar's side, so the avatar covers none of it; the time and the sender's name at the bottom follow.
+- **In a group every message of a member has the avatar**, not only the first of a run; the separate avatar column at the left is gone for messages and stays for events. A tap on a member's avatar still opens the member's page.
+- **A picture of one's own that never leaves the phone**: UI page → “Chat bubbles” → “My picture on my messages” → “Choose my picture”. It marks one's own messages in every chat, incognito ones included; it is a setting of this device, not part of the profile, and no contact receives it. The picture is chosen in the system's file browser, not in the gallery; after that it is moved with one finger and zoomed with two until the circle shows the wanted cutout. It can be removed again there, and it travels with the UI page's export of the bubble settings. English and Japanese.
+- Without such a picture one's own avatar is the profile picture, in a group the picture of one's membership; in an incognito chat it is the placeholder.
+- Notes to self, channel posts, events and the terminal layout are unchanged.
+- **The profile picture is chosen the same way**: “Your current profile” has a “Choose a picture” pill that opens the system's file browser and then the move-and-zoom cutout, instead of the camera / gallery sheet. That picture is part of the profile and is sent to the contacts on “Save and notify contacts”, as before.
+- **Every avatar is a circle**, everywhere in the app — the chat list, the top of a chat, the profile picker, the profile page — instead of upstream's rounded square. The shape is no longer a setting: the “Avatar corner radius” slider is gone from the UI page, and the slider in SimpleX's own appearance settings has no effect any more.
+
+#### An avatar of one's own making for a contact or a member
+- **One character in a font of one's choice** — a kanji in a heavy Sumō face, say — can stand for a contact or a group member: the contact's page (“Avatar on this device”, beside the chat theme) or the member's page. The page takes a character, lists the imported fonts and imports a new one; every change is kept at once, and an empty field or “Remove this avatar” brings the person's own picture back.
+- **The size of the character** is set with a slider (50 % to 200 %; beyond the circle it is cut by the circle), and **the circle around it** can be switched off.
+- It is drawn in the accent colour inside a thin outlined circle, and it replaces that person's picture wherever the app shows it: the chat list, the top of the chat, the border of every message, the sender line at the bottom of a bubble, member lists.
+- It is a setting of this device only: nothing is sent, and the other side sees no difference. English and Japanese.
+
+### Upstream SimpleX Chat 7.1.8
+- Nothing new: the base is still 7.1.8.
+
 ## 7.1.8+000 — 2026-12-12
 
 Built on upstream **v7.1.8** (from v7.1.7).
