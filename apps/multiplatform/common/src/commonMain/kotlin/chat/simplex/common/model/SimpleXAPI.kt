@@ -294,6 +294,12 @@ class AppPreferences {
   // sender row inside received bubbles: avatar size (dp) and name font size (sp)
   val bubbleSenderIconSize = mkFloatPreference(SHARED_PREFS_BUBBLE_SENDER_ICON_SIZE, 24f)
   val bubbleSenderNameSize = mkFloatPreference(SHARED_PREFS_BUBBLE_SENDER_NAME_SIZE, 13.5f)
+  // downstream (shiroikuma): a picture for one's own messages that never leaves the device
+  // (the border avatar of SkBorderAvatar.kt). A data URI like a profile image; null = profile picture.
+  val skOwnAvatar = mkStrPreference(SHARED_PREFS_SK_OWN_AVATAR, null)
+  // downstream (shiroikuma): the avatars one gives contacts and members oneself (SkLocalAvatar.kt),
+  // a JSON map of key → character and font file; null = none.
+  val skLocalAvatars = mkStrPreference(SHARED_PREFS_SK_LOCAL_AVATARS, null)
   // chat view: date separator styling and call item icon scale
   val chatDateBold = mkBoolPreference(SHARED_PREFS_CHAT_DATE_BOLD, true)
   val chatDateUnderline = mkBoolPreference(SHARED_PREFS_CHAT_DATE_UNDERLINE, true)
@@ -622,6 +628,8 @@ class AppPreferences {
     private const val SHARED_PREFS_BUBBLE_BORDER_WIDTH = "BubbleBorderWidth"
     private const val SHARED_PREFS_BUBBLE_SENDER_ICON_SIZE = "BubbleSenderIconSize"
     private const val SHARED_PREFS_BUBBLE_SENDER_NAME_SIZE = "BubbleSenderNameSize"
+    private const val SHARED_PREFS_SK_OWN_AVATAR = "SkOwnAvatar"
+    private const val SHARED_PREFS_SK_LOCAL_AVATARS = "SkLocalAvatars"
     private const val SHARED_PREFS_CHAT_DATE_BOLD = "ChatDateBold"
     private const val SHARED_PREFS_CHAT_DATE_UNDERLINE = "ChatDateUnderline"
     private const val SHARED_PREFS_CALL_ICON_SCALE = "CallIconScale"

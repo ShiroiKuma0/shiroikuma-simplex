@@ -2090,7 +2090,10 @@ fun BoxScope.ChatItemsList(
             }
           } else if (chatInfo is ChatInfo.Group) {
             if (cItem.chatDir is CIDirection.GroupRcv) {
-              if (showAvatar) {
+              // downstream (shiroikuma): a message carries its sender's avatar on its own border
+              // (SkBorderAvatar.kt), so the avatar column at the left stays for events only.
+              val skBorderAvatar = skBorderAvatarEligible(chatInfo, cItem)
+              if (showAvatar && !skBorderAvatar) {
                 Column(
                   Modifier
                     .padding(top = if (cItem.content.isEvent) 0.dp else 8.dp)
@@ -2175,7 +2178,7 @@ fun BoxScope.ChatItemsList(
                   }
                   Row(
                     Modifier
-                      .padding(start = if (chatInfo.isChannel) 12.dp else 8.dp + (MEMBER_IMAGE_SIZE * fontSizeSqrtMultiplier) + 4.dp, end = if (voiceWithTransparentBack || chatInfo.isChannel) 12.dp else adjustTailPaddingOffset(66.dp, start = false))
+                      .padding(start = if (chatInfo.isChannel || skBorderAvatar) 12.dp else 8.dp + (MEMBER_IMAGE_SIZE * fontSizeSqrtMultiplier) + 4.dp, end = if (voiceWithTransparentBack || chatInfo.isChannel) 12.dp else adjustTailPaddingOffset(66.dp, start = false))
                       .chatItemOffset(cItem, itemSeparation.largeGap, revealed = revealed.value)
                       .then(swipeableOrSelectionModifier)
                   ) {

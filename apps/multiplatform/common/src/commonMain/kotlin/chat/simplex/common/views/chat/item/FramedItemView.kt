@@ -279,10 +279,15 @@ fun FramedItemView(
     val iconSize = remember { appPreferences.bubbleSenderIconSize.state }.value
     val nameSize = remember { appPreferences.bubbleSenderNameSize.state }.value
     Row(
-      Modifier.padding(start = 12.dp, end = 12.dp, bottom = 5.dp),
+      Modifier.padding(start = 12.dp + LocalSkAvatarInset.current.start, end = 12.dp, bottom = 5.dp),
       verticalAlignment = Alignment.CenterVertically
     ) {
-      ProfileImage(size = iconSize.dp, image = senderImage, color = nameColor)
+      val localAvatar = SkLocalAvatars.get(
+        if (dir is CIDirection.GroupRcv) SkLocalAvatars.memberKey(dir.groupMember.groupMemberId)
+        else SkLocalAvatars.contactKey((chatInfo as ChatInfo.Direct).contact.contactId)
+      )
+      if (localAvatar != null) SkGlyphAvatar(iconSize.dp, localAvatar)
+      else ProfileImage(size = iconSize.dp, image = senderImage, color = nameColor)
       Spacer(Modifier.width(4.dp))
       Text(senderName, color = nameColor, fontSize = nameSize.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -510,7 +515,7 @@ fun FramedItemView(
           Box(
             Modifier
               .padding(
-                end = BUBBLE_SIDE_INSET + if (tailRendered && sent) msgTailWidthDp else 0.dp,
+                end = BUBBLE_SIDE_INSET + LocalSkAvatarInset.current.end + if (tailRendered && sent) msgTailWidthDp else 0.dp,
               )
               .bubbleMeta()
           ) {
@@ -613,14 +618,14 @@ val BUBBLE_FAR_GAP = 8.sp
 
 @Composable
 fun Modifier.bubbleTextPadding(firstLineFontSize: TextUnit, bottom: Dp = BUBBLE_TEXT_INSET): Modifier =
-  padding(horizontal = BUBBLE_SIDE_INSET).paddingFromBaseline(top = BUBBLE_TEXT_INSET + (firstLineFontSize * INTER_CAP_HEIGHT).toDp(), bottom = bottom)
+  padding(start = BUBBLE_SIDE_INSET + LocalSkAvatarInset.current.start, end = BUBBLE_SIDE_INSET + LocalSkAvatarInset.current.end).paddingFromBaseline(top = BUBBLE_TEXT_INSET + (firstLineFontSize * INTER_CAP_HEIGHT).toDp(), bottom = bottom)
 
 @Composable
 fun bubbleTextBoxPadding(): PaddingValues =
   PaddingValues(
-    start = BUBBLE_SIDE_INSET,
+    start = BUBBLE_SIDE_INSET + LocalSkAvatarInset.current.start,
     top = (BUBBLE_TEXT_INSET - BUBBLE_LINE_ABOVE_CAPS.toDp()).coerceAtLeast(0.dp),
-    end = BUBBLE_SIDE_INSET,
+    end = BUBBLE_SIDE_INSET + LocalSkAvatarInset.current.end,
     bottom = (BUBBLE_TEXT_INSET - BUBBLE_LINE_BELOW_BASELINE.toDp()).coerceAtLeast(0.dp)
   )
 
