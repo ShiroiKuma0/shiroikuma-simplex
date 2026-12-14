@@ -10,7 +10,7 @@ A fork of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) with **ma
 
 Installs **side-by-side** with official SimpleX Chat (app id `shiroikuma.simplex`).
 
-**📥 Latest release: [`7.1.8+000`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
+**📥 Latest release: [`7.1.8+013`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
 
 </div>
 
@@ -24,7 +24,13 @@ Stock SimpleX for Android has a Compose snapshot race in its message field: when
 
 ## 🎨 The 白い熊 Simplex UI page
 
-One settings page (first item in Settings; also on long-press of the cog, your avatar, the chat menu, or the new-chat button) that makes the whole app yours: global background/text/accent/secondary colors applied after theme resolution, an external font (`.ttf`/`.otf`) replacing Inter app-wide with a size slider, chat-list name color and avatar roundness, per-direction bubble background/text/border colors with border width, corner roundness, tail toggle and sender-row sizing, date-header styling, call-icon scale — every control with a live preview, colors picked in an RGBA slider editor with one-tap recent-color presets. Styled kxkb-fashion: bold yellow headings underlined exactly as wide as their text, sections split by hairline rules.
+One settings page (first item in Settings; also on long-press of the cog, your avatar, the chat menu, or the new-chat button) that makes the whole app yours: global background/text/accent/secondary colors applied after theme resolution, an external font (`.ttf`/`.otf`) replacing Inter app-wide with a size slider, chat-list name color, per-direction bubble background/text/border colors with border width, corner roundness, tail toggle and sender-row sizing, date-header styling, call-icon scale — every control with a live preview, colors picked in an RGBA slider editor with one-tap recent-color presets. Styled kxkb-fashion: bold yellow headings underlined exactly as wide as their text, sections split by hairline rules.
+
+---
+
+## 👤 Whose message it is, at a glance
+
+Outlined bubbles on the left and on the right look alike, so **every message carries its sender's avatar on its outer side border** — theirs on the left, yours on the right, always a circle. Your own can be **a picture that never leaves the phone**: chosen in the file browser, cut out by moving and zooming, shown on your messages even in incognito chats and sent to nobody. And anyone can get **an avatar of your own making**: one character — a kanji, say — drawn in a font you import, with its size and its circle to taste. It replaces that person's picture everywhere on your device, and they never know.
 
 ---
 
