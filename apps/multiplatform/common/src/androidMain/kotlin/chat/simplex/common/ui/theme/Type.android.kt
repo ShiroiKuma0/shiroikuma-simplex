@@ -12,4 +12,10 @@ actual val Inter: FontFamily = FontFamily(
   Font(MR.fonts.inter_light.fontResourceId, FontWeight.Light)
 )
 
+actual val Ubuntu: FontFamily = FontFamily(
+  Font(MR.fonts.ubuntu_light.fontResourceId, FontWeight.Light),
+  Font(MR.fonts.ubuntu_regular.fontResourceId, FontWeight.Normal),
+  Font(MR.fonts.ubuntu_medium.fontResourceId, FontWeight.Medium)
+)
+
 actual val EmojiFont: FontFamily = FontFamily.Default

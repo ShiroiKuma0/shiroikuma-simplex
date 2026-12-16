@@ -14,6 +14,8 @@ import java.io.File
 // https://github.com/rsms/inter
 // I place it here because IDEA shows an error (but still works anyway) when this declaration inside Type.kt
 expect val Inter: FontFamily
+// downstream (shiroikuma): Jami's own font, the fork's default since 2026-12-16
+expect val Ubuntu: FontFamily
 expect val EmojiFont: FontFamily
 
 object ThemeManager {

@@ -120,6 +120,7 @@ private val PAGE_SECTIONS: List<PageSection> by lazy {
     PageSection("ticks", MR.strings.sk_ui_sec_ticks, MR.images.ic_double_check, SkRole.SECTION_BASE) { TicksSection() },
     PageSection("marks", MR.strings.sk_ui_sec_marks, MR.images.ic_check, SkRole.SECTION_CONTROLS) { RoleRows(SkRoleSection.MARKS) },
     PageSection("lists", MR.strings.sk_ui_sec_lists, MR.images.ic_drag_handle, SkRole.SECTION_FRAME) { RoleRows(SkRoleSection.LISTS) },
+    PageSection("filters", MR.strings.sk_ui_sec_filters, MR.images.ic_filter_list, SkRole.SECTION_CONTROLS) { FiltersSection() },
     PageSection("page", MR.strings.sk_ui_sec_page, MR.images.ic_settings, SkRole.SECTION_BASE) { PageSectionRows() },
     PageSection("diagnostics", MR.strings.sk_ui_sec_diagnostics, MR.images.ic_avg_pace, SkRole.SECTION_WARNING) { DiagnosticsSection() },
     PageSection("screens", MR.strings.sk_ui_sec_screens, MR.images.ic_light_mode, SkRole.SECTION_FRAME) { ScreensSection() },
@@ -657,6 +658,7 @@ private fun FoundationSection() {
 @Composable
 private fun FontSection() {
   UIFontRow(1)
+  UIFontWeightRow(1)
   UIFloatSliderRow(1, tr(MR.strings.sk_ui_font_size), appPrefs.fontScale, 0.75f..1.25f) { "${(it * 100).roundToInt()}%" }
   FontPreviewRow(1)
 }
@@ -696,6 +698,16 @@ private fun BubblesSection() {
 
 @Composable
 private fun ChatViewSection() {
+  UISubheading(tr(MR.strings.sk_ui_cp_heading), 1)
+  UISwitchRow(1, tr(MR.strings.sk_ui_cp_two_pane), appPrefs.skTwoPane, tr(MR.strings.sk_ui_cp_two_pane_desc))
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_cp_two_pane_list), appPrefs.skTwoPaneList, 25f..60f) { "%.0f %%".format(it) }
+  UISwitchRow(1, tr(MR.strings.sk_ui_cp_header_top), appPrefs.skChatHeaderTop, tr(MR.strings.sk_ui_cp_header_top_desc))
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_cp_header_avatar), appPrefs.skChatHeaderAvatar, 36f..96f) { "%.0f dp".format(it) }
+  UISwitchRow(1, tr(MR.strings.sk_ui_cp_composer_pill), appPrefs.skComposerPill)
+  UISwitchRow(1, tr(MR.strings.sk_ui_cp_e2ee_line), appPrefs.skE2eeLine, tr(MR.strings.sk_ui_cp_e2ee_line_desc))
+  UIFloatSliderRow(1, tr(MR.strings.sk_ui_cp_time_size), appPrefs.skMsgTimeSize, 10f..26f) { "%.0f sp".format(it) }
+  UIFloatSliderRow(1, tr(MR.strings.sk_ui_cp_line_height), appPrefs.skMsgLineHeight, 1f..1.6f) { "%.2f".format(it) }
+  UIFloatSliderRow(1, tr(MR.strings.sk_ui_cp_list_name_size), appPrefs.skListNameSize, 14f..34f) { "%.0f sp".format(it) }
   UISwitchRow(1, tr(MR.strings.sk_ui_date_bold), appPrefs.chatDateBold)
   UISwitchRow(1, tr(MR.strings.sk_ui_date_underline), appPrefs.chatDateUnderline)
   DateHeaderPreviewRow(1)
@@ -764,10 +776,48 @@ private fun ScreensSection() {
   RoleRows(SkRoleSection.SCREENS)
 }
 
+// downstream (shiroikuma): the filter look (ui/sk/SkFilterHead.kt) — its colours and its measures
+@Composable
+private fun FiltersSection() {
+  UINote(1, tr(MR.strings.sk_ui_filters_note))
+  RoleRows(SkRoleSection.FILTERS)
+  UISubheading(tr(MR.strings.sk_ui_fl_measures), 2)
+  val dp1: (Float) -> String = { "%.2f dp".format(it) }
+  val dp0: (Float) -> String = { "%.0f dp".format(it) }
+  val pct: (Float) -> String = { "%.0f %%".format(it) }
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_on_frame), appPrefs.skFilterOnFrame, 1f..6f, format = dp1)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_off_frame), appPrefs.skFilterOffFrame, 0.5f..4f, format = dp1)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_glow), appPrefs.skFilterGlow, 0f..200f, format = pct)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_bar), appPrefs.skFilterBar, 2f..16f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_bar_chosen), appPrefs.skFilterBarChosen, 4f..24f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_dim), appPrefs.skFilterDim, 10f..100f, format = pct)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_badge), appPrefs.skFilterBadge, 10f..28f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_chip), appPrefs.skFilterChip, 22f..48f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_fl_panel), appPrefs.skFilterPanelFrame, 0.5f..4f, format = dp1)
+  PagePill(2, tr(MR.strings.sk_ui_fl_reset_measures), tr(MR.strings.sk_ui_fl_reset_measures_desc), MR.images.ic_settings_backup_restore) {
+    resetFilterMeasures()
+  }
+}
+
+private fun resetFilterMeasures() {
+  appPrefs.skFilterOnFrame.set(3f)
+  appPrefs.skFilterOffFrame.set(1.25f)
+  appPrefs.skFilterGlow.set(100f)
+  appPrefs.skFilterBar.set(6f)
+  appPrefs.skFilterBarChosen.set(10f)
+  appPrefs.skFilterDim.set(38f)
+  appPrefs.skFilterBadge.set(16f)
+  appPrefs.skFilterChip.set(30f)
+  appPrefs.skFilterPanelFrame.set(1.25f)
+}
+
 @Composable
 private fun MaintenanceSection() {
   PagePill(1, tr(MR.strings.sk_ui_reset_order), tr(MR.strings.sk_ui_reset_order_desc), MR.images.ic_settings_backup_restore) {
     appPrefs.uiSectionOrder.set(null)
+  }
+  PagePill(1, tr(MR.strings.sk_ui_reset_filter_order), tr(MR.strings.sk_ui_reset_filter_order_desc), MR.images.ic_filter_list) {
+    appPrefs.skFilterLayout.set(null)
   }
   PagePill(1, tr(MR.strings.sk_ui_reset_colors), tr(MR.strings.sk_ui_reset_colors_desc), MR.images.ic_delete_forever, destructive = true) {
     AlertManager.shared.showAlertDialog(
@@ -941,10 +991,7 @@ private fun installedFonts(): List<File> =
 @Composable
 private fun rememberSelectedFontFamily(): FontFamily? {
   val fontName = remember { appPrefs.appFontFamily.state }.value
-  return remember(fontName) {
-    if (fontName.isNullOrEmpty()) null
-    else File(fontsDir, fontName).takeIf { it.exists() }?.let { fontFamilyFromFile(it) }
-  }
+  return remember(fontName) { skFontFamily(fontName) ?: Inter }
 }
 
 @Composable
@@ -953,13 +1000,42 @@ private fun UIFontRow(level: Int) {
   val family = rememberSelectedFontFamily()
   UIRow(level, MR.images.ic_edit_note, tr(MR.strings.sk_ui_font), tint = skRole(SkRole.ICON_MESSAGE), click = { ModalManager.start.showModal { FontPickerView() } }) {
     Text(
-      if (fontName.isNullOrEmpty()) tr(MR.strings.sk_ui_font_default) else fontName.substringBeforeLast('.'),
+      when {
+        fontName.isNullOrEmpty() -> tr(MR.strings.sk_ui_font_default)
+        fontName == SK_FONT_SYSTEM -> tr(MR.strings.sk_ui_font_system)
+        fontName == SK_FONT_INTER -> tr(MR.strings.sk_ui_font_inter)
+        else -> fontName.substringBeforeLast('.')
+      },
       fontSize = LABEL_SIZE,
       fontFamily = family,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
       color = skRole(SkRole.HEADING)
     )
+  }
+}
+
+// downstream (shiroikuma): the weight of ordinary text — four outlined pills, the chosen one
+// with the thick frame (black-yellow theme), 2026-12-16
+@Composable
+private fun UIFontWeightRow(level: Int) {
+  val weight = remember { appPrefs.skFontWeight.state }.value
+  val family = rememberSelectedFontFamily()
+  UIRow(level, MR.images.ic_edit_note, tr(MR.strings.sk_ui_font_weight), tint = skRole(SkRole.ICON_MESSAGE), labelWeight = 0.35f) {
+    Row(Modifier.weight(0.65f), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+      SK_FONT_WEIGHTS.forEach { w ->
+        val on = w == weight
+        Box(
+          Modifier
+            .clip(RoundedCornerShape(50))
+            .border(if (on) 3.dp else 1.25.dp, skRole(SkRole.PAGE_CHIP_FRAME), RoundedCornerShape(50))
+            .clickable { appPrefs.skFontWeight.set(w) }
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+          Text("Aa", fontFamily = family, fontWeight = FontWeight(w), fontSize = LABEL_SIZE, color = skRole(SkRole.PAGE_CHIP_LABEL))
+        }
+      }
+    }
   }
 }
 
@@ -978,8 +1054,14 @@ fun FontPickerView() {
     val current = remember { appPrefs.appFontFamily.state }.value
     var fonts by remember { mutableStateOf(installedFonts()) }
 
-    FontOptionRow(tr(MR.strings.sk_ui_font_default), null, selected = current.isNullOrEmpty()) {
+    FontOptionRow(tr(MR.strings.sk_ui_font_default), null, selected = current.isNullOrEmpty(), builtIn = Ubuntu) {
       appPrefs.appFontFamily.set(null)
+    }
+    FontOptionRow(tr(MR.strings.sk_ui_font_system), null, selected = current == SK_FONT_SYSTEM, builtIn = FontFamily.Default) {
+      appPrefs.appFontFamily.set(SK_FONT_SYSTEM)
+    }
+    FontOptionRow(tr(MR.strings.sk_ui_font_inter), null, selected = current == SK_FONT_INTER, builtIn = Inter) {
+      appPrefs.appFontFamily.set(SK_FONT_INTER)
     }
     fonts.forEach { f ->
       FontOptionRow(f.nameWithoutExtension, f, selected = current == f.name) {
@@ -1001,8 +1083,8 @@ fun FontPickerView() {
 
 // A pure choice list: no icon column, the chosen font marked at the right.
 @Composable
-private fun FontOptionRow(name: String, file: File?, selected: Boolean, onClick: () -> Unit) {
-  val family = remember(file?.name) { file?.let { fontFamilyFromFile(it) } }
+private fun FontOptionRow(name: String, file: File?, selected: Boolean, builtIn: FontFamily? = null, onClick: () -> Unit) {
+  val family = remember(file?.name) { file?.let { fontFamilyFromFile(it) } } ?: builtIn
   Row(
     Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = BASE_PADDING, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically

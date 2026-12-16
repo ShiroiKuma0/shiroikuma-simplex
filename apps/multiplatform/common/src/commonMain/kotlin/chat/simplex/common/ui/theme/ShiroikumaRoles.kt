@@ -30,7 +30,7 @@ import dev.icerock.moko.resources.StringResource
 
 /** Where a role's swatch row sits on the UI page: the section of the item it colours. */
 enum class SkRoleSection {
-  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, PAGE, SCREENS
+  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, FILTERS, PAGE, SCREENS
 }
 
 /** What a role's default is computed from: the foundation colours and the roles themselves. */
@@ -61,6 +61,9 @@ private val LIGHT_BLUE = Color(0xFF00B0FF)
 private val ORANGE = Color(0xFFFF8000)
 private val ROSE = Color(0xFFFF3D7F)
 private val RED = Color(0xFFFF0000)
+private val CYAN = Color(0xFF00E5FF)
+private val MAGENTA = Color(0xFFFF40FF)
+private val LIME = Color(0xFF9CFF3D)
 
 /**
  * One settable colour. [key] is what is stored and exported, so it never changes. A default of
@@ -123,6 +126,35 @@ enum class SkRole(
   CARD_FRAME("card_frame", SkRoleSection.LISTS, MR.strings.sk_role_card_frame, { accent }),
   CARD_DIVIDER("card_divider", SkRoleSection.LISTS, MR.strings.sk_role_card_divider, { mix(background, accent, 0.35f) }),
   ROW_ICON_DISABLED("row_icon_disabled", SkRoleSection.LISTS, MR.strings.sk_role_row_icon_disabled, { muted }),
+  // downstream (shiroikuma): the chat list as Jami draws it (2026-12-16)
+  LIST_PREVIEW("list_preview", SkRoleSection.LISTS, MR.strings.sk_role_list_preview, { text }),
+  LIST_DIVIDER("list_divider", SkRoleSection.LISTS, MR.strings.sk_role_list_divider, { mix(background, accent, 0.67f) }),
+  LIST_SELECTED("list_selected", SkRoleSection.LISTS, MR.strings.sk_role_list_selected, { Color(0xFF888888) }),
+
+  // ---- filters (the filter look: search field, share bar, filter row, fold-under)
+  FILTER_ON("filter_on", SkRoleSection.FILTERS, MR.strings.sk_role_filter_on, { accent }),
+  FILTER_OFF("filter_off", SkRoleSection.FILTERS, MR.strings.sk_role_filter_off, { mix(background, accent, 0.6f) }),
+  FILTER_LABEL("filter_label", SkRoleSection.FILTERS, MR.strings.sk_role_filter_label, { text }),
+  FILTER_COUNT("filter_count", SkRoleSection.FILTERS, MR.strings.sk_role_filter_count, { accent }),
+  FILTER_GLOW("filter_glow", SkRoleSection.FILTERS, MR.strings.sk_role_filter_glow, { accent }),
+  FILTER_BADGE("filter_badge", SkRoleSection.FILTERS, MR.strings.sk_role_filter_badge, { accent }),
+  FILTER_HELP("filter_help", SkRoleSection.FILTERS, MR.strings.sk_role_filter_help, { this[DIM_GOLD] }),
+  FILTER_GROUP_TYPE("filter_group_type", SkRoleSection.FILTERS, MR.strings.sk_role_filter_group_type, { accent }),
+  FILTER_GROUP_SHOW("filter_group_show", SkRoleSection.FILTERS, MR.strings.sk_role_filter_group_show, { HEAVY_BLUE }),
+  FILTER_GROUP_LISTS("filter_group_lists", SkRoleSection.FILTERS, MR.strings.sk_role_filter_group_lists, { HEAVY_GREEN }),
+  FILTER_CONTACTS("filter_contacts", SkRoleSection.FILTERS, MR.strings.sk_role_filter_contacts, { CYAN }),
+  FILTER_GROUPS("filter_groups", SkRoleSection.FILTERS, MR.strings.sk_role_filter_groups, { HEAVY_GREEN }),
+  FILTER_CHANNELS("filter_channels", SkRoleSection.FILTERS, MR.strings.sk_role_filter_channels, { ORANGE }),
+  FILTER_BUSINESS("filter_business", SkRoleSection.FILTERS, MR.strings.sk_role_filter_business, { MAGENTA }),
+  FILTER_NOTES("filter_notes", SkRoleSection.FILTERS, MR.strings.sk_role_filter_notes, { LIGHT_BLUE }),
+  FILTER_UNREAD("filter_unread", SkRoleSection.FILTERS, MR.strings.sk_role_filter_unread, { HEAVY_BLUE }),
+  FILTER_FAVORITES("filter_favorites", SkRoleSection.FILTERS, MR.strings.sk_role_filter_favorites, { accent }),
+  FILTER_REPORTS("filter_reports", SkRoleSection.FILTERS, MR.strings.sk_role_filter_reports, { RED }),
+  FILTER_LIST("filter_list", SkRoleSection.FILTERS, MR.strings.sk_role_filter_list, { HEAVY_GREEN }),
+  FILTER_REQUESTS("filter_requests", SkRoleSection.FILTERS, MR.strings.sk_role_filter_requests, { HEAVY_GREEN }),
+  FILTER_TO_ACCEPT("filter_to_accept", SkRoleSection.FILTERS, MR.strings.sk_role_filter_to_accept, { LIME }),
+  FILTER_CARDS("filter_cards", SkRoleSection.FILTERS, MR.strings.sk_role_filter_cards, { ORANGE }),
+  FILTER_ARCHIVED("filter_archived", SkRoleSection.FILTERS, MR.strings.sk_role_filter_archived, { ROSE }),
 
   // ---- this page
   PAGE_DIVIDER("page_divider", SkRoleSection.PAGE, MR.strings.sk_role_page_divider, { mix(background, accent, 0.7f) }),

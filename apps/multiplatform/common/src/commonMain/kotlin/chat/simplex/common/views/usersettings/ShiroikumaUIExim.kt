@@ -197,6 +197,7 @@ private sealed class PrefSpec(val key: String) {
   class Str(key: String, val pref: SharedPreference<String?>): PrefSpec(key)
   class Flt(key: String, val pref: SharedPreference<Float>): PrefSpec(key)
   class Bool(key: String, val pref: SharedPreference<Boolean>): PrefSpec(key)
+  class Int(key: String, val pref: SharedPreference<kotlin.Int>): PrefSpec(key)
 }
 
 // Every settable item of the UI page, split the same way as the page's sections.
@@ -213,12 +214,35 @@ private fun UiEximCategory.specs(): List<PrefSpec> = when (this) {
   )
   UiEximCategory.FONT -> listOf(
     PrefSpec.Str("appFontFamily", appPrefs.appFontFamily),
+    PrefSpec.Int("skFontWeight", appPrefs.skFontWeight),
     PrefSpec.Flt("fontScale", appPrefs.fontScale),
   )
   UiEximCategory.CHAT_LIST -> listOf(
     PrefSpec.Str("chatListNameColor", appPrefs.chatListNameColor),
     PrefSpec.Flt("profileImageCornerRadius", appPrefs.profileImageCornerRadius),
     PrefSpec.Bool("showPrivateNotes", appPrefs.showPrivateNotes),
+    // the filter look: order and pins per screen, open and wide fold-unders, the measures
+    PrefSpec.Str("skFilterLayout", appPrefs.skFilterLayout),
+    PrefSpec.Str("skFilterOpen", appPrefs.skFilterOpen),
+    PrefSpec.Str("skFilterWide", appPrefs.skFilterWide),
+    PrefSpec.Flt("skFilterOnFrame", appPrefs.skFilterOnFrame),
+    PrefSpec.Flt("skFilterOffFrame", appPrefs.skFilterOffFrame),
+    PrefSpec.Flt("skFilterGlow", appPrefs.skFilterGlow),
+    PrefSpec.Flt("skFilterBar", appPrefs.skFilterBar),
+    PrefSpec.Flt("skFilterBarChosen", appPrefs.skFilterBarChosen),
+    PrefSpec.Flt("skFilterDim", appPrefs.skFilterDim),
+    PrefSpec.Flt("skFilterBadge", appPrefs.skFilterBadge),
+    PrefSpec.Flt("skFilterChip", appPrefs.skFilterChip),
+    PrefSpec.Flt("skFilterPanelFrame", appPrefs.skFilterPanelFrame),
+    PrefSpec.Bool("skTwoPane", appPrefs.skTwoPane),
+    PrefSpec.Flt("skTwoPaneList", appPrefs.skTwoPaneList),
+    PrefSpec.Bool("skChatHeaderTop", appPrefs.skChatHeaderTop),
+    PrefSpec.Flt("skChatHeaderAvatar", appPrefs.skChatHeaderAvatar),
+    PrefSpec.Bool("skComposerPill", appPrefs.skComposerPill),
+    PrefSpec.Bool("skE2eeLine", appPrefs.skE2eeLine),
+    PrefSpec.Flt("skMsgTimeSize", appPrefs.skMsgTimeSize),
+    PrefSpec.Flt("skListNameSize", appPrefs.skListNameSize),
+    PrefSpec.Flt("skMsgLineHeight", appPrefs.skMsgLineHeight),
   )
   UiEximCategory.CHAT_BUBBLES -> listOf(
     PrefSpec.Str("bubbleReceivedBackgroundColor", appPrefs.bubbleReceivedBackgroundColor),
@@ -329,6 +353,7 @@ private fun writeUiExportZip(
           is PrefSpec.Str -> put(spec.key, spec.pref.get()?.let { JsonPrimitive(it) } ?: JsonNull)
           is PrefSpec.Flt -> put(spec.key, JsonPrimitive(spec.pref.get()))
           is PrefSpec.Bool -> put(spec.key, JsonPrimitive(spec.pref.get()))
+          is PrefSpec.Int -> put(spec.key, JsonPrimitive(spec.pref.get()))
         }
       }
       entry("${cat.id}.json", obj.toString().toByteArray())
@@ -432,6 +457,7 @@ private fun applyUiPrefEntries(entries: Map<String, ByteArray>, sel: UiEximSelec
         is PrefSpec.Str -> { spec.pref.set(if (v is JsonNull) null else v.jsonPrimitive.content); n++ }
         is PrefSpec.Flt -> v.jsonPrimitive.floatOrNull?.let { spec.pref.set(it); n++ }
         is PrefSpec.Bool -> v.jsonPrimitive.booleanOrNull?.let { spec.pref.set(it); n++ }
+        is PrefSpec.Int -> v.jsonPrimitive.intOrNull?.let { spec.pref.set(it); n++ }
       }
     }
     lines.add(
