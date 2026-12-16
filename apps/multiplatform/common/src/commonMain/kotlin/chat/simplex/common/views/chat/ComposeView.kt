@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -1771,8 +1773,10 @@ fun ComposeView(
       }
     }
 
+    // downstream (shiroikuma): the message field as a framed pill, its icons inside (2026-12-16)
+    val skPill = remember { chatModel.controller.appPrefs.skComposerPill.state }.value
     Surface(color = MaterialTheme.colors.background, contentColor = MaterialTheme.colors.onBackground) {
-      Divider()
+      if (!skPill) Divider()
       if (chat.chatInfo is ChatInfo.Group && chat.chatInfo.groupInfo.nextConnectPrepared) {
         if (chat.chatInfo.groupInfo.businessChat == null) {
           val isChannel = chat.chatInfo.groupInfo.useRelays
@@ -1847,7 +1851,12 @@ fun ComposeView(
           groupDirectInv = chat.chatInfo.contact.groupDirectInv
         )
       } else {
-        Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.Bottom) {
+        val pillFrame = if (skPill) Modifier
+          .padding(horizontal = 8.dp, vertical = 6.dp)
+          .border(2.dp, MaterialTheme.colors.primary, RoundedCornerShape(26.dp))
+          .padding(horizontal = 4.dp)
+        else Modifier
+        Row(pillFrame.padding(end = 8.dp), verticalAlignment = Alignment.Bottom) {
           ComposeActionButtons()
           val broadcastPlaceholder = (chat.chatInfo as? ChatInfo.Group)?.groupInfo?.let { gi ->
             if (gi.useRelays && gi.membership.memberRole >= GroupMemberRole.Owner && chat.chatInfo.groupChatScope() == null) generalGetString(MR.strings.compose_view_broadcast)

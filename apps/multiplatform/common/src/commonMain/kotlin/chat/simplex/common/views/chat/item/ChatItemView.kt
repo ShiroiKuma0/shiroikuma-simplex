@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatModel.controller
+import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.model.ChatModel.currentUser
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.sk.*
@@ -702,18 +703,39 @@ fun ChatItemView(
               )
             }
 
+            // downstream (shiroikuma): the notice folded into one line with a lock; a tap shows the full text
+            @Composable
+            fun e2eeInfoLine(sId: StringResource, lineId: StringResource) {
+              if (!remember { appPrefs.skE2eeLine.state }.value) { e2eeInfoText(sId); return }
+              val full = generalGetString(sId).replace(Regex("<[^>]+>"), "")
+              Row(
+                Modifier
+                  .padding(chatEventPadding())
+                  .clip(RoundedCornerShape(50))
+                  .border(appPrefs.bubbleBorderWidth.state.value.coerceAtLeast(1f).dp, MaterialTheme.colors.primary, RoundedCornerShape(50))
+                  .clickable { AlertManager.shared.showAlertMsg(generalGetString(MR.strings.sk_e2ee_line_title), full) }
+                  .padding(horizontal = 10.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+              ) {
+                Icon(painterResource(MR.images.ic_lock), null, Modifier.size(18.dp), tint = MaterialTheme.colors.primary)
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(lineId), style = chatEventTextStyle(), color = MaterialTheme.colors.primary, fontWeight = FontWeight.Medium, maxLines = 1)
+              }
+            }
+
             @Composable
             fun DirectE2EEInfoText(e2EEInfo: E2EEInfo) {
-              e2eeInfoText(when (e2EEInfo.pqEnabled) {
-                true -> MR.strings.e2ee_info_pq
-                false -> MR.strings.e2ee_info_no_pq
-                null -> MR.strings.e2ee_info_e2ee
-              })
+              when (e2EEInfo.pqEnabled) {
+                true -> e2eeInfoLine(MR.strings.e2ee_info_pq, MR.strings.sk_e2ee_line_pq)
+                false -> e2eeInfoLine(MR.strings.e2ee_info_no_pq, MR.strings.sk_e2ee_line_e2ee)
+                null -> e2eeInfoLine(MR.strings.e2ee_info_e2ee, MR.strings.sk_e2ee_line_e2ee)
+              }
             }
 
             @Composable
             fun GroupE2EEInfoText(e2EEInfo: E2EEInfo) {
-              e2eeInfoText(if (e2EEInfo.public == true) MR.strings.e2ee_info_no_e2ee else MR.strings.e2ee_info_no_pq)
+              if (e2EEInfo.public == true) e2eeInfoLine(MR.strings.e2ee_info_no_e2ee, MR.strings.sk_e2ee_line_no_e2ee)
+              else e2eeInfoLine(MR.strings.e2ee_info_no_pq, MR.strings.sk_e2ee_line_e2ee)
             }
 
             if (markedDeleted) {

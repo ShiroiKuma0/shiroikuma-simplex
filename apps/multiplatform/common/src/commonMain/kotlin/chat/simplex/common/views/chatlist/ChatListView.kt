@@ -38,6 +38,14 @@ import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.model.ChatController.stopRemoteHostAndReloadHosts
 import chat.simplex.common.ui.theme.*
+import chat.simplex.common.ui.sk.SkFilterCount
+import chat.simplex.common.ui.sk.SkFilterDragLayer
+import chat.simplex.common.ui.sk.SkFilterFoldUnder
+import chat.simplex.common.ui.sk.SkFilterHeadState
+import chat.simplex.common.ui.sk.SkFilterRow
+import chat.simplex.common.ui.sk.SkFilterShareBar
+import chat.simplex.common.ui.sk.rememberSkFilterHead
+import chat.simplex.common.ui.sk.skFilterFieldFrame
 import SectionItemView
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.platform.*
@@ -234,7 +242,7 @@ private fun ToolbarSegment(
 // Spec: spec/client/chat-list.md#ChatListView
 @Composable
 fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<AnimatedViewState>, setPerformLA: (Boolean) -> Unit, stopped: Boolean) {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = skListOneHandUI()
 
   LaunchedEffect(Unit) {
     if (noticesShown) return@LaunchedEffect
@@ -485,7 +493,7 @@ private fun BoxScope.ChatListWithLoadingScreen(searchText: MutableState<TextFiel
 
 @Composable
 private fun AndroidOnboardingCards() {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = skListOneHandUI()
   val topPad = topPaddingToContent(false)
   val bottomPad = if (oneHandUI.value) {
     WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + BottomAppBarHeight * fontSizeSqrtMultiplier
@@ -546,7 +554,7 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
   val serversSummary: MutableState<PresentedServersSummary?> = remember { mutableStateOf(null) }
   val barButtons = arrayListOf<@Composable RowScope.() -> Unit>()
   val updatingProgress = remember { chatModel.updatingProgress }.value
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = skListOneHandUI()
 
   if (updatingProgress != null) {
     barButtons.add {
@@ -741,7 +749,7 @@ fun UserProfileButton(image: String?, allRead: Boolean, onLongClick: (() -> Unit
     // downstream (shiroikuma): IconButton has no long-press support, so the round target is built
     // from a Box with combinedClickable (long press opens the 白い熊 UI page) and given the shorter
     // long-press timeout. It only scales up while it sits in the taller bottom bar (one-hand UI).
-    val scale = if (remember { appPrefs.oneHandUI.state }.value) BAR_CONTENT_SCALE else 1f
+    val scale = if (skListOneHandUI().value) BAR_CONTENT_SCALE else 1f
     QuickLongPress {
       Box(
         Modifier
@@ -862,9 +870,10 @@ private fun openAppLink(rhId: Long?, uri: String) {
 }
 
 @Composable
-private fun ChatListSearchBar(listState: LazyListState, searchText: MutableState<TextFieldValue>, searchShowingSimplexLink: MutableState<Boolean>, searchChatFilteredBySimplexLink: MutableState<Set<String>>, connectNameCandidate: MutableState<String?>) {
+private fun ChatListSearchBar(listState: LazyListState, searchText: MutableState<TextFieldValue>, searchShowingSimplexLink: MutableState<Boolean>, searchChatFilteredBySimplexLink: MutableState<Set<String>>, connectNameCandidate: MutableState<String?>, count: SkFilterCountInfo) {
   Box {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    // downstream (shiroikuma): the filter look's search field — framed, with the count inside at the right
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().skFilterFieldFrame()) {
       val focusRequester = remember { FocusRequester() }
       var focused by remember { mutableStateOf(false) }
       Icon(
@@ -892,13 +901,8 @@ private fun ChatListSearchBar(listState: LazyListState, searchText: MutableState
         KeyChangeEffect(chatModel.currentRemoteHost.value) {
           hideSearchOnBack()
         }
-      } else {
-        val padding = if (appPlatform.isDesktop) 0.dp else 7.dp
-        if (chatModel.chats.value.isNotEmpty()) {
-          ToggleFilterEnabledButton()
-        }
-        Spacer(Modifier.width(padding))
       }
+      SkFilterCount(count.found, count.total, count.anythingOn, count.clearAll)
       val focusManager = LocalFocusManager.current
       val keyboardState = getKeyboardState()
       LaunchedEffect(keyboardState.value) {
@@ -956,8 +960,6 @@ private fun ChatListSearchBar(listState: LazyListState, searchText: MutableState
           }
       }
     }
-    val oneHandUI = remember { appPrefs.oneHandUI.state }
-    Divider(Modifier.align(if (oneHandUI.value) Alignment.TopStart else Alignment.BottomStart))
   }
 }
 
@@ -1025,7 +1027,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
   var previousIndex by remember { mutableStateOf(0) }
   var previousScrollOffset by remember { mutableStateOf(0) }
   val keyboardState by getKeyboardState()
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val oneHandUI = skListOneHandUI()
   val oneHandUICardShown = remember { appPrefs.oneHandUICardShown.state }
   val addressCreationCardShown = remember { appPrefs.addressCreationCardShown.state }
   val supporterBannerShown = remember { appPrefs.supporterBannerShown.state }
@@ -1065,6 +1067,10 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
   val searchChatFilteredBySimplexLink = remember { mutableStateOf<Set<String>>(emptySet()) }
   val connectNameCandidate = remember { mutableStateOf<String?>(null) }
   val chats = filteredChats(searchShowingSimplexLink, searchChatFilteredBySimplexLink, searchText.value.text, allChats.value.toList(), activeFilter.value)
+  // downstream (shiroikuma): the filter look — share bar of the chat types, the filter row, the fold-under
+  val head = rememberSkFilterHead("chat_list", listOf("unread", "favorites"))
+  val headModel = rememberSkChatListHeadModel(allChats.value.toList())
+  val count = SkFilterCountInfo(chats.size, headModel.total, SkChatListFilter.anythingOn()) { SkChatListFilter.clear() }
   val topPaddingToContent = topPaddingToContent(false)
   val blankSpaceSize = if (oneHandUI.value) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + BottomAppBarHeight * fontSizeSqrtMultiplier else topPaddingToContent
   LazyColumnWithScrollBar(
@@ -1096,25 +1102,25 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
         if (oneHandUI.value) {
           Column(Modifier.consumeWindowInsets(WindowInsets.navigationBars).consumeWindowInsets(PaddingValues(bottom = BottomAppBarHeight))) {
             Divider()
-            // bottom toolbar: search bar below, so on desktop the connect row goes below the tags
-            TagsOrConnectByName(searchText, connectNameCandidate) { candidate ->
-              TagsView(searchText)
-              Divider()
-              ConnectByNameRow(candidate, searchText, connectNameCandidate, close = null)
-            }
-            ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate)
+            // bottom toolbar: the head mirrored — the row, the share bar, the search field nearest the thumb
+            SkHeadRowOrConnectByName(head, headModel, opensUp = true, searchText, connectNameCandidate)
+            SkFilterShareBar(headModel.states, SkChatListFilter.type.value?.name, { k -> SkChatListFilter.type.value = SK_CHAT_TYPES.firstOrNull { it.name == k } })
+            ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate, count)
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
           }
         } else {
-          ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate)
-          // top toolbar: search bar above, so on desktop the connect row goes above the tags
-          TagsOrConnectByName(searchText, connectNameCandidate) { candidate ->
-            ConnectByNameRow(candidate, searchText, connectNameCandidate, close = null)
-            Divider()
-            TagsView(searchText)
-          }
+          ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate, count)
+          // top toolbar: the head from the top — search field, share bar, the row
+          SkFilterShareBar(headModel.states, SkChatListFilter.type.value?.name, { k -> SkChatListFilter.type.value = SK_CHAT_TYPES.firstOrNull { it.name == k } }, bubbleAbove = false)
+          SkHeadRowOrConnectByName(head, headModel, opensUp = false, searchText, connectNameCandidate)
           Divider()
         }
+      }
+    }
+    // the fold-under, in place beside the row: a list item, so it scrolls away with the list
+    if (head.open) {
+      item(key = "sk_filter_fold_under") {
+        SkFilterFoldUnder(head, headModel.groups, onClear = { SkChatListFilter.clear() })
       }
     }
     if (!oneHandUICardShown.value) {
@@ -1156,10 +1162,30 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
     }
   }
 
-  LaunchedEffect(activeFilter.value) {
-    searchText.value = TextFieldValue("")
-  }
+  // downstream (shiroikuma): filtering is live and combines with the search, so a filter no longer
+  // empties the search field (upstream: LaunchedEffect(activeFilter) { searchText = "" })
+  SkFilterDragLayer(head)
 }
+
+/** The filter row, or — on mobile, while a bare name is typed — the connect-by-name row in its place. */
+@Composable
+private fun SkHeadRowOrConnectByName(
+  head: SkFilterHeadState,
+  model: SkChatListHeadModel,
+  opensUp: Boolean,
+  searchText: MutableState<TextFieldValue>,
+  connectNameCandidate: MutableState<String?>,
+) {
+  val candidate = connectNameCandidate.value
+  if (candidate != null) {
+    ConnectByNameRow(candidate, searchText, connectNameCandidate, close = null)
+    if (!appPlatform.isDesktop) return
+  }
+  SkFilterRow(head, model.tokens, model.groups, opensUp)
+}
+
+/** What the search field shows at its right: found / total, and the ✕ that clears every filter. */
+class SkFilterCountInfo(val found: Int, val total: Int, val anythingOn: Boolean, val clearAll: () -> Unit)
 
 // Default top-level part used to complete a bare name typed in the search field (search field only;
 // the message parser and the wire format are unchanged).
@@ -1264,7 +1290,16 @@ internal fun ConnectByNameRow(name: String, searchText: MutableState<TextFieldVa
 private fun NoChatsView(searchText: MutableState<TextFieldValue>) {
   val activeFilter = remember { chatModel.activeChatTagFilter }.value
 
-  if (searchText.value.text.isBlank()) {
+  if (searchText.value.text.isBlank() && SkChatListFilter.anythingOn()) {
+    Row(
+      Modifier.clip(shape = CircleShape).clickable { SkChatListFilter.clear() }.padding(DEFAULT_PADDING_HALF),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Icon(painterResource(MR.images.ic_filter_list), null, tint = MaterialTheme.colors.secondary)
+      Text(generalGetString(MR.strings.no_filtered_chats), color = MaterialTheme.colors.secondary, textAlign = TextAlign.Center)
+    }
+  } else if (searchText.value.text.isBlank()) {
     when (activeFilter) {
       is ActiveFilter.PresetTag -> Text(generalGetString(MR.strings.no_filtered_chats), color = MaterialTheme.colors.secondary, textAlign = TextAlign.Center) // this should not happen
       is ActiveFilter.UserTag -> Text(String.format(generalGetString(MR.strings.no_chats_in_list), activeFilter.tag.chatTagText), color = MaterialTheme.colors.secondary, textAlign = TextAlign.Center)
@@ -1575,8 +1610,8 @@ fun filteredChats(
   val linkChatIds = searchChatFilteredBySimplexLink.value
   // downstream (shiroikuma): "Private notes" is hidden from the list unless the 白い熊 Simplex UI
   // switch turns it on — except when the Notes filter is explicitly selected, or it is the open chat
-  val hideNotes = !appPrefs.showPrivateNotes.get() &&
-    !(activeFilter is ActiveFilter.PresetTag && activeFilter.tag == PresetTagKind.NOTES)
+  // downstream (shiroikuma): the fork's filter set (SkChatListFilters.kt) in place of upstream's single filter
+  val hideNotes = !appPrefs.showPrivateNotes.get() && SkChatListFilter.type.value != PresetTagKind.NOTES
   return if (linkChatIds.isNotEmpty()) {
     chats.filter { it.id in linkChatIds }
   } else {
@@ -1585,7 +1620,7 @@ fun filteredChats(
       chats.filter { chat -> chat.id == chatModel.chatId.value || (!chat.chatInfo.chatDeleted && !chat.chatInfo.contactCard && !(hideNotes && chat.chatInfo is ChatInfo.Local) && filtered(chat, activeFilter)) }
     else {
       chats.filter { chat ->
-        chat.id == chatModel.chatId.value ||
+        chat.id == chatModel.chatId.value || SkChatListFilter.matches(chat) &&
           when (val cInfo = chat.chatInfo) {
             is ChatInfo.Direct -> !cInfo.contact.chatDeleted && !chat.chatInfo.contactCard && cInfo.anyNameContains(s)
             is ChatInfo.Group -> cInfo.anyNameContains(s)
@@ -1599,7 +1634,10 @@ fun filteredChats(
   }
 }
 
-private fun filtered(chat: Chat, activeFilter: ActiveFilter?): Boolean =
+private fun filtered(chat: Chat, @Suppress("UNUSED_PARAMETER") activeFilter: ActiveFilter?): Boolean = SkChatListFilter.matches(chat)
+
+@Suppress("unused")
+private fun filteredUpstream(chat: Chat, activeFilter: ActiveFilter?): Boolean =
   when (activeFilter) {
     is ActiveFilter.PresetTag -> presetTagMatchesChat(activeFilter.tag, chat.chatInfo, chat.chatStats)
     is ActiveFilter.UserTag -> chat.chatInfo.chatTags?.contains(activeFilter.tag.chatTagId) ?: false
@@ -1654,4 +1692,12 @@ private fun presetCanBeCollapsed(tag: PresetTagKind): Boolean = when (tag) {
 
 fun scrollToBottom(scope: CoroutineScope, listState: LazyListState) {
   scope.launch { try { listState.animateScrollToItem(0) } catch (e: Exception) { Log.e(TAG, e.stackTraceToString()) } }
+}
+
+// downstream (shiroikuma): with two panes the chat list stands at the top, as in Jami — the
+// one-hand layout (list anchored at the bottom) applies to one pane only (2026-12-16)
+@Composable
+fun skListOneHandUI(): State<Boolean> {
+  val oneHand = remember { appPrefs.oneHandUI.state }
+  return remember { derivedStateOf { oneHand.value && !chat.simplex.common.SkPanes.twoPane.value } }
 }

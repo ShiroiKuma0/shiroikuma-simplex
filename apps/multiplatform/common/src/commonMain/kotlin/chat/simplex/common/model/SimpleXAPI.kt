@@ -312,6 +312,34 @@ class AppPreferences {
   val uiRoleOverrides = mkStrPreference(SHARED_PREFS_UI_ROLE_OVERRIDES, null)
   val uiSectionOrder = mkStrPreference(SHARED_PREFS_UI_SECTION_ORDER, null)
   val uiSectionsOpen = mkStrPreference(SHARED_PREFS_UI_SECTIONS_OPEN, null)
+  // downstream (shiroikuma): the filter look (black-yellow skill, “Filters”) — per screen the order
+  // of the fold-under's groups and chips and the pinned filters (JSON, ui/sk/SkFilterHead.kt), the
+  // screens whose fold-under is open and those shown wide (comma-separated screen ids), and the
+  // head's measures, settable on the UI page's section “Filters”.
+  val skFilterLayout = mkStrPreference(SHARED_PREFS_SK_FILTER_LAYOUT, null)
+  val skFilterOpen = mkStrPreference(SHARED_PREFS_SK_FILTER_OPEN, null)
+  val skFilterWide = mkStrPreference(SHARED_PREFS_SK_FILTER_WIDE, null)
+  val skFilterOnFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_ON_FRAME, 3f)
+  val skFilterOffFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_OFF_FRAME, 1.25f)
+  val skFilterGlow = mkFloatPreference(SHARED_PREFS_SK_FILTER_GLOW, 100f)
+  val skFilterBar = mkFloatPreference(SHARED_PREFS_SK_FILTER_BAR, 6f)
+  val skFilterBarChosen = mkFloatPreference(SHARED_PREFS_SK_FILTER_BAR_CHOSEN, 10f)
+  val skFilterDim = mkFloatPreference(SHARED_PREFS_SK_FILTER_DIM, 38f)
+  val skFilterBadge = mkFloatPreference(SHARED_PREFS_SK_FILTER_BADGE, 16f)
+  val skFilterChip = mkFloatPreference(SHARED_PREFS_SK_FILTER_CHIP, 30f)
+  val skFilterPanelFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_PANEL_FRAME, 1.25f)
+  // downstream (shiroikuma): the chat page towards the Jami standard (2026-12-16)
+  val skTwoPane = mkBoolPreference(SHARED_PREFS_SK_TWO_PANE, true)
+  val skTwoPaneList = mkFloatPreference(SHARED_PREFS_SK_TWO_PANE_LIST, 40f)
+  val skChatHeaderTop = mkBoolPreference(SHARED_PREFS_SK_CHAT_HEADER_TOP, true)
+  val skChatHeaderAvatar = mkFloatPreference(SHARED_PREFS_SK_CHAT_HEADER_AVATAR, 56f)
+  val skComposerPill = mkBoolPreference(SHARED_PREFS_SK_COMPOSER_PILL, true)
+  val skE2eeLine = mkBoolPreference(SHARED_PREFS_SK_E2EE_LINE, true)
+  val skFontWeight = mkIntPreference(SHARED_PREFS_SK_FONT_WEIGHT, 400)
+  // Jami's measured sizes (2026-12-16): message time, chat-list names, message line spacing
+  val skMsgTimeSize = mkFloatPreference(SHARED_PREFS_SK_MSG_TIME_SIZE, 18f)
+  val skListNameSize = mkFloatPreference(SHARED_PREFS_SK_LIST_NAME_SIZE, 26f)
+  val skMsgLineHeight = mkFloatPreference(SHARED_PREFS_SK_MSG_LINE_HEIGHT, 1.18f)
   // directory the UI-page export/import writes to (Android: SAF tree URI string; desktop: plain
   // path). Device-local by design — deliberately excluded from every export category.
   val uiExportDirectory = mkStrPreference(SHARED_PREFS_UI_EXPORT_DIRECTORY, null)
@@ -648,6 +676,28 @@ class AppPreferences {
     private const val SHARED_PREFS_UI_ROLE_OVERRIDES = "UiRoleOverrides"
     private const val SHARED_PREFS_UI_SECTION_ORDER = "UiSectionOrder"
     private const val SHARED_PREFS_UI_SECTIONS_OPEN = "UiSectionsOpen"
+    private const val SHARED_PREFS_SK_FILTER_LAYOUT = "SkFilterLayout"
+    private const val SHARED_PREFS_SK_FILTER_OPEN = "SkFilterOpen"
+    private const val SHARED_PREFS_SK_FILTER_WIDE = "SkFilterWide"
+    private const val SHARED_PREFS_SK_FILTER_ON_FRAME = "SkFilterOnFrame"
+    private const val SHARED_PREFS_SK_FILTER_OFF_FRAME = "SkFilterOffFrame"
+    private const val SHARED_PREFS_SK_FILTER_GLOW = "SkFilterGlow"
+    private const val SHARED_PREFS_SK_FILTER_BAR = "SkFilterBar"
+    private const val SHARED_PREFS_SK_FILTER_BAR_CHOSEN = "SkFilterBarChosen"
+    private const val SHARED_PREFS_SK_FILTER_DIM = "SkFilterDim"
+    private const val SHARED_PREFS_SK_FILTER_BADGE = "SkFilterBadge"
+    private const val SHARED_PREFS_SK_FILTER_CHIP = "SkFilterChip"
+    private const val SHARED_PREFS_SK_FILTER_PANEL_FRAME = "SkFilterPanelFrame"
+    private const val SHARED_PREFS_SK_TWO_PANE = "SkTwoPane"
+    private const val SHARED_PREFS_SK_TWO_PANE_LIST = "SkTwoPaneList"
+    private const val SHARED_PREFS_SK_CHAT_HEADER_TOP = "SkChatHeaderTop"
+    private const val SHARED_PREFS_SK_CHAT_HEADER_AVATAR = "SkChatHeaderAvatar"
+    private const val SHARED_PREFS_SK_COMPOSER_PILL = "SkComposerPill"
+    private const val SHARED_PREFS_SK_E2EE_LINE = "SkE2eeLine"
+    private const val SHARED_PREFS_SK_FONT_WEIGHT = "SkFontWeight"
+    private const val SHARED_PREFS_SK_MSG_TIME_SIZE = "SkMsgTimeSize"
+    private const val SHARED_PREFS_SK_LIST_NAME_SIZE = "SkListNameSize"
+    private const val SHARED_PREFS_SK_MSG_LINE_HEIGHT = "SkMsgLineHeight"
     // device-local automation gate (保存復元 contract) — never exported, see ShiroikumaAutomation.kt
     private const val SHARED_PREFS_SECONDARY_OPAQUE_APPLIED = "SecondaryOpaqueApplied"
     private const val SHARED_PREFS_AUTOMATION_ENABLED = "automation_enabled"
@@ -971,6 +1021,8 @@ object ChatController {
     }
     chatModel.userTags.value = if (hasUser) apiGetChatTags(rhId) ?: emptyList() else emptyList()
     chatModel.activeChatTagFilter.value = null
+    // downstream (shiroikuma): the filter look's own set (views/chatlist/SkChatListFilters.kt)
+    chat.simplex.common.views.chatlist.SkChatListFilter.clear()
     chatModel.updateChatTags(rhId)
     if (hasUser) loadBadgeState(rhId)
   }

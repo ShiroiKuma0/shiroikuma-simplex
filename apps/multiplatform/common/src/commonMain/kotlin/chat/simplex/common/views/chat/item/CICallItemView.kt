@@ -1,7 +1,9 @@
 package chat.simplex.common.views.chat.item
 
 import chat.simplex.common.ui.sk.Icon
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -29,6 +31,34 @@ fun CICallItemView(
 ) {
   val sent = cItem.chatDir.sent
   ItemWithMeta(meta = { CIMetaView(cItem, timedMessagesTTL, showStatus = false, showEdited = false, showViaProxy = false, showTimestamp = showTimestamp) }) { inlineMeta ->
+    if (!LocalTerminalLayout.current && !(status == CICallStatus.Pending && !sent)) {
+      // downstream (shiroikuma): a call is one line in a pill of its own colour — icon, what
+      // happened, duration and time — as Jami shows it (2026-12-16)
+      val color = callFrameColor(status)
+      Row(
+        Modifier
+          .padding(horizontal = 4.dp, vertical = 2.dp)
+          .border(remember { appPreferences.bubbleBorderWidth.state }.value.coerceAtLeast(1f).dp, color, RoundedCornerShape(50))
+          .padding(start = 10.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+      ) {
+        val (icon, label) = when (status) {
+          CICallStatus.Pending -> MR.images.ic_call to MR.strings.icon_descr_call_pending_sent
+          CICallStatus.Missed -> MR.images.ic_call to MR.strings.icon_descr_call_missed
+          CICallStatus.Rejected -> MR.images.ic_call_end to MR.strings.icon_descr_call_rejected
+          CICallStatus.Accepted, CICallStatus.Negotiated -> MR.images.ic_settings_phone to MR.strings.icon_descr_call_connecting
+          CICallStatus.Progress -> MR.images.ic_phone_in_talk_filled to MR.strings.icon_descr_call_progress
+          CICallStatus.Ended -> MR.images.ic_call_end to MR.strings.icon_descr_call_ended
+          CICallStatus.Error -> MR.images.ic_call to MR.strings.icon_descr_call_missed
+        }
+        Icon(painterResource(icon), null, Modifier.size(20.dp), tint = color)
+        Text(stringResource(label), color = color)
+        if (status == CICallStatus.Ended) Text(durationText(duration), color = MaterialTheme.colors.primary)
+        inlineMeta?.invoke()
+      }
+      return@ItemWithMeta
+    }
     Column(
       Modifier
         .padding(horizontal = if (LocalTerminalLayout.current) CHAT_ITEM_TEXT_PADDING else 4.dp)
@@ -59,6 +89,13 @@ fun CICallItemView(
       inlineMeta?.invoke()
     }
   }
+}
+
+@Composable
+private fun callFrameColor(status: CICallStatus): Color = when (status) {
+  CICallStatus.Missed, CICallStatus.Rejected -> SkRed
+  CICallStatus.Accepted, CICallStatus.Negotiated, CICallStatus.Progress -> SimplexGreen
+  else -> MaterialTheme.colors.primary
 }
 
 @Composable

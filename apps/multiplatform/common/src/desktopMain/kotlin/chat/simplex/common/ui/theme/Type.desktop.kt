@@ -14,6 +14,12 @@ actual val Inter: FontFamily = FontFamily(
   Font(MR.fonts.inter_light.file, FontWeight.Light)
 )
 
+actual val Ubuntu: FontFamily = FontFamily(
+  Font(MR.fonts.ubuntu_light.file, FontWeight.Light),
+  Font(MR.fonts.ubuntu_regular.file, FontWeight.Normal),
+  Font(MR.fonts.ubuntu_medium.file, FontWeight.Medium)
+)
+
 actual val EmojiFont: FontFamily = if (desktopPlatform.isMac()) {
   FontFamily.Default
 } else {

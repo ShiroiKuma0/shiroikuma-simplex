@@ -2,6 +2,7 @@ package chat.simplex.common.views.chat.item
 
 import chat.simplex.common.ui.sk.Icon
 import chat.simplex.common.ui.theme.SkRed
+import chat.simplex.common.ui.theme.skMetaSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -149,13 +150,13 @@ fun CIMetaView(
   showViaProxy: Boolean,
   lineHeightColor: Color = metaColor,
 ) {
-  val timeStyle = LocalTextStyle.current.merge(chatTextStyle(12.sp, lineHeightColor))
+  val timeStyle = LocalTextStyle.current.merge(chatTextStyle(skMetaSize, lineHeightColor))
   Row(Modifier.padding(start = 3.dp), verticalAlignment = Alignment.CenterVertically) {
     if (chatItem.isDeletedContent) {
       Text(
         chatItem.timestampText,
         color = metaColor,
-        fontSize = 12.sp,
+        fontSize = skMetaSize,
         modifier = Modifier.padding(start = 3.dp),
         style = timeStyle
       )
@@ -201,7 +202,7 @@ private fun CIMetaText(
     StatusIconText(painterResource(MR.images.ic_timer), color)
     val ttl = meta.itemTimed?.ttl
     if (ttl != chatTTL) {
-      Text(shortTimeText(ttl), color = color, fontSize = 12.sp, style = timeStyle)
+      Text(shortTimeText(ttl), color = color, fontSize = skMetaSize, style = timeStyle)
     }
   }
   if (showViaProxy && meta.sentViaProxy == true) {
@@ -228,7 +229,7 @@ private fun CIMetaText(
 
   if (showTimestamp) {
     Spacer(Modifier.width(4.dp))
-    Text(meta.timestampText, color = color, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, style = timeStyle)
+    Text(meta.timestampText, color = color, fontSize = skMetaSize, maxLines = 1, overflow = TextOverflow.Ellipsis, style = timeStyle)
   }
 }
 
@@ -358,7 +359,7 @@ fun metaReserveCopy(
   breakBefore: Boolean = false
 ): AnnotatedString {
   val spaceStyle = SpanStyle(fontSize = with(density) { bodyFontSize.value.dp.toSp() }, fontWeight = FontWeight.Normal)
-  val textStyle = SpanStyle(fontSize = 12.sp, fontWeight = FontWeight.Normal)
+  val textStyle = SpanStyle(fontSize = skMetaSize, fontWeight = FontWeight.Normal)
   return buildAnnotatedString {
     append((if (breakBefore) " " else "\u2060") + if (direction == LayoutDirection.Ltr) "\u200E" else "\u200F")
     reserveSpaceForMeta(

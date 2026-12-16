@@ -4,6 +4,11 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
@@ -18,6 +23,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import chat.simplex.common.views.usersettings.SetDeliveryReceiptsView
 import chat.simplex.common.model.*
 import chat.simplex.common.model.ChatController.appPrefs
@@ -313,6 +319,14 @@ fun AndroidWrapInCallLayout(content: @Composable () -> Unit) {
 @Composable
 fun AndroidScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
   BoxWithConstraints {
+    // downstream (shiroikuma): on a wide screen (the unfolded phone) the chat list and the
+    // conversation stand side by side, as in Jami (2026-12-16)
+    val twoPane = remember { appPrefs.skTwoPane.state }.value && maxWidth >= SK_TWO_PANE_MIN_WIDTH
+    SideEffect { SkPanes.twoPane.value = twoPane }
+    if (twoPane) {
+      SkTwoPaneScreen(userPickerState, maxWidth)
+      return@BoxWithConstraints
+    }
     val currentChatId = remember { mutableStateOf(chatModel.chatId.value) }
     val offset = remember { Animatable(if (chatModel.chatId.value == null) 0f else maxWidth.value) }
     val cutout = WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal).asPaddingValues()
@@ -361,6 +375,57 @@ fun AndroidScreen(userPickerState: MutableStateFlow<AnimatedViewState>) {
     ) Box2@{
       currentChatId.value?.let {
         ChatView(chatsCtx = chatModel.chatsContext, currentChatId, onComposed = onComposed)
+      }
+    }
+  }
+}
+
+val SK_TWO_PANE_MIN_WIDTH = 600.dp
+
+object SkPanes {
+  /** True while the chat list and the conversation are shown side by side. */
+  val twoPane = mutableStateOf(false)
+}
+
+private val SK_SPLIT_TOUCH = 16.dp
+
+@Composable
+private fun SkTwoPaneScreen(userPickerState: MutableStateFlow<AnimatedViewState>, width: Dp) {
+  val stored = remember { appPrefs.skTwoPaneList.state }.value.coerceIn(25f, 60f)
+  // while dragging the handle the share lives here; it is stored when the finger lifts
+  var dragShare by remember { mutableStateOf<Float?>(null) }
+  val share = (dragShare ?: stored) / 100f
+  val widthPx = with(LocalDensity.current) { width.toPx() }
+  Row(Modifier.fillMaxSize()) {
+    Box(Modifier.width(width * share - SK_SPLIT_TOUCH / 2).fillMaxHeight()) {
+      StartPartOfScreen(userPickerState)
+    }
+    // downstream (shiroikuma): the split's drag bar, as in Jami — a thin dim line with a
+    // yellow handle in the middle (6 × 72 dp, measured from Jami 2026-12-16)
+    Box(
+      Modifier
+        .width(SK_SPLIT_TOUCH)
+        .fillMaxHeight()
+        .draggable(
+          orientation = Orientation.Horizontal,
+          state = rememberDraggableState { delta ->
+            dragShare = ((dragShare ?: stored) + delta / widthPx * 100f).coerceIn(25f, 60f)
+          },
+          onDragStopped = { dragShare?.let { appPrefs.skTwoPaneList.set(it) }; dragShare = null }
+        ),
+      contentAlignment = Alignment.Center
+    ) {
+      Box(Modifier.width(1.5.dp).fillMaxHeight().background(skRole(SkRole.LIST_DIVIDER).copy(alpha = 0.6f)))
+      Box(Modifier.size(6.dp, 72.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colors.primary))
+    }
+    Box(Modifier.weight(1f).fillMaxHeight()) {
+      val currentChatId = remember { ChatModel.chatId }
+      if (currentChatId.value != null) {
+        ChatView(chatsCtx = chatModel.chatsContext, currentChatId) {}
+      } else {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colors.background), contentAlignment = Alignment.Center) {
+          Text(stringResource(MR.strings.no_selected_chat), color = MaterialTheme.colors.secondary)
+        }
       }
     }
   }
