@@ -1716,10 +1716,10 @@ fun PreviewTagsView() {
   SimpleXTheme {
     TagsView(remember { mutableStateOf(TextFieldValue()) })
   }
-// downstream (shiroikuma): with two panes the chat list stands at the top, as in Jami — the
-// one-hand layout (list anchored at the bottom) applies to one pane only (2026-12-16)
-@Composable
-fun skListOneHandUI(): State<Boolean> {
-  val oneHand = remember { appPrefs.oneHandUI.state }
-  return remember { derivedStateOf { oneHand.value && !chat.simplex.common.SkPanes.twoPane.value } }
 }
+
+// downstream (shiroikuma): the chat list always stands at the top, newest chat first, toolbar and
+// filter head above it — on one pane as with two, as in Jami (白い熊, 2026-12-16). The one-hand
+// setting still moves the chat's own toolbar to the bottom; it no longer turns the list over.
+@Composable
+fun skListOneHandUI(): State<Boolean> = remember { mutableStateOf(false) }

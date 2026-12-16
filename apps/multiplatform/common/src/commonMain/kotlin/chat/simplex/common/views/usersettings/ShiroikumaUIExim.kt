@@ -211,6 +211,11 @@ private fun UiEximCategory.specs(): List<PrefSpec> = when (this) {
     PrefSpec.Str("uiAccentColor", appPrefs.uiAccentColor),
     PrefSpec.Str("uiSecondaryColor", appPrefs.uiSecondaryColor),
     PrefSpec.Str("recentPickedColors", appPrefs.recentPickedColors),
+    // downstream (shiroikuma, 2026-12-16): every role colour set on the page, and the page's own
+    // section order — the two settings an export left out (which sections are open is left out
+    // on purpose: it is how the page was left, not a setting)
+    PrefSpec.Str("uiRoleOverrides", appPrefs.uiRoleOverrides),
+    PrefSpec.Str("uiSectionOrder", appPrefs.uiSectionOrder),
   )
   UiEximCategory.FONT -> listOf(
     PrefSpec.Str("appFontFamily", appPrefs.appFontFamily),
@@ -581,6 +586,7 @@ suspend fun runHeadlessUiImport(archive: File, sel: UiEximSelection): String {
       lines.add(importAccountsArchive(accountsTmp, localized = false))
     }
     withContext(Dispatchers.IO) { lines.addAll(applyUiPrefEntries(data.entries, sel, localized = false)) }
+    SkRoles.reload() // the role colours were written behind SkRoles' back
   } catch (e: Throwable) {
     accountsTmp?.delete()
     throw e
@@ -896,6 +902,7 @@ private suspend fun applyUiImport(data: UiImportData, sel: UiEximSelection, stat
     val accountsTmp = data.accountsTmp
     if (accountsTmp != null) lines.add(importAccountsArchive(accountsTmp, localized = true))
     withContext(Dispatchers.IO) { lines.addAll(applyUiPrefEntries(data.entries, sel, localized = true)) }
+    SkRoles.reload() // the role colours were written behind SkRoles' back
     if (lines.isEmpty()) error(generalGetString(MR.strings.sk_x_err_none_in_file))
     lines.joinToString("\n")
   }
