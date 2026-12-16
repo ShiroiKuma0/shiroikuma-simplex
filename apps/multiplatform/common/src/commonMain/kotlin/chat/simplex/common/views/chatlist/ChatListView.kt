@@ -1694,10 +1694,8 @@ fun scrollToBottom(scope: CoroutineScope, listState: LazyListState) {
   scope.launch { try { listState.animateScrollToItem(0) } catch (e: Exception) { Log.e(TAG, e.stackTraceToString()) } }
 }
 
-// downstream (shiroikuma): with two panes the chat list stands at the top, as in Jami — the
-// one-hand layout (list anchored at the bottom) applies to one pane only (2026-12-16)
+// downstream (shiroikuma): the chat list always stands at the top, newest chat first, toolbar and
+// filter head above it — on one pane as with two, as in Jami (白い熊, 2026-12-16). The one-hand
+// setting still moves the chat's own toolbar to the bottom; it no longer turns the list over.
 @Composable
-fun skListOneHandUI(): State<Boolean> {
-  val oneHand = remember { appPrefs.oneHandUI.state }
-  return remember { derivedStateOf { oneHand.value && !chat.simplex.common.SkPanes.twoPane.value } }
-}
+fun skListOneHandUI(): State<Boolean> = remember { mutableStateOf(false) }
