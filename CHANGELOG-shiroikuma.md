@@ -2,6 +2,21 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## 7.1.8+020 — 2026-12-16
+
+Built on upstream **v7.1.8**, the same base as `7.1.8+018`. Build `+019` was a step of this one and was not released.
+
+### 白い熊 SimpleX
+
+#### The chat list
+- **The chat list stands at the top on one pane too, newest chat first**, with the toolbar and the filter head above it — as with two panes and as in Jami. With the one-hand UI the list used to be turned over: newest at the bottom, toolbar and head at the bottom. The one-hand setting still puts a chat's own toolbar at the bottom.
+
+#### UI export
+- **The export carries every role colour and the page's section order** (part “App colors”): the colours set on the swatch rows came back as defaults after an import, and the section order went back to the built-in one. An import applies the colours at once. Which sections are open is still left out on purpose. Older exports import as before.
+
+### Upstream SimpleX Chat 7.1.8
+- Nothing new: the base is still 7.1.8.
+
 ## 7.1.8+018 — 2026-12-16
 
 Built on upstream **v7.1.8**, the same base as `7.1.8+013`. Builds `+014` to `+017` were the steps of this one line of work and were not released.
