@@ -2,6 +2,34 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## 7.1.8+018 — 2026-12-16
+
+Built on upstream **v7.1.8**, the same base as `7.1.8+013`. Builds `+014` to `+017` were the steps of this one line of work and were not released.
+
+### 白い熊 SimpleX
+
+#### Filters on the chat list and the new chat sheet
+- **One filter head, the black-yellow “Filters” look** (as in 白い熊 自由作業盤), replaces upstream's tag row and its round unread and favourites buttons. From the top: the search field with “found / total” and a ✕ that clears every filter; a share bar of the exclusive kinds; a row with only what is on, as tokens with ✕, or the pinned filters as thin chips; and a fold-under with one line per group, “All” / “Less” and “Clear”. Filtering is live; there is no Apply.
+- **The chat list combines filters**: the type (contacts, groups, channels, businesses, notes) is exclusive; “show only” (unread, favourites, groups with reports) narrows further; 白い熊's own lists add any list that is on. Upstream allows one filter at a time.
+- **The new chat sheet** filters the kind of contact (contacts, requests, to accept, cards, and the archived ones while a search is typed) and shows only favourites or unread.
+- **Chips are dragged**: held and carried, a chip moves; carried into the row it is pinned, carried out unpinned; group lines are reordered by their heading. Order and pins are kept per screen and travel in the UI page's export.
+- With the one-hand UI the head sits at the bottom and is mirrored. Measures and colours are on the UI page, new section “Filters”.
+
+#### The chat page, after 白い熊 GNU Jami
+- **Two panes on a wide screen** (600 dp and more, the unfolded phone): the chat list on the left, the open chat on the right, with “No selected chat” until one is opened. The open chat's row is filled grey (#888888), as in Jami. A **drag bar** on the split, a thin line with a yellow 6 × 72 dp handle, sets the list's width (25–60 %, 40 % by default); the width is kept when the finger lifts. With two panes the list stands at the top even with the one-hand UI.
+- **A big header at the top of a chat**: a large picture (56 dp, settable 36–96 dp), the name in large type, and a status line — connected in green, connecting, not connected or waiting, and the encryption (“quantum resistant e2e” or “e2e encrypted”) for a contact, the member count for a group. Call and ⋮ stay at the right. It stays at the top with the one-hand UI.
+- **The search field is always shown**, framed under the header; “Search” left the ⋮ menu. Back clears a search first.
+- **The message field is a pill**: a rounded frame with the icons inside, no dividers.
+- **The encryption notice is one framed line** (“Quantum resistant e2e encryption”); a tap shows the full text. The feature icons stay on their own line below it, as a separate chat item.
+- **A call is one line in a thin pill** of its own colour — red when missed or rejected, green while connecting or talking, yellow when ended — with the icon, what happened (“Missed call”, “Call ended”), the duration and the time.
+- **The chat list as Jami draws it**: the last message's preview is yellow instead of a fixed grey and takes one line; the masks icon of an incognito chat sits beside the unread badge instead of on a third line; the dividing lines are thin (1 dp), in Jami's dimmer yellow, and start at the text.
+- **Jami's measured sizes** as defaults: message times 18 sp (were 12 sp), chat names in the list 26 sp (were 18.5 sp), message line spacing 1.18 (was 1.38); frames 1.5 dp.
+- **The font**: Ubuntu, the font Jami bundles, is the default (Light, Regular, Medium, copied from 白い熊 GNU Jami). UI page → Font also offers the phone's own font, SimpleX's Inter and imported fonts, and a new “Text weight” row (300, 400, 500, 700). The chat list's previews follow the chosen font and weight instead of a fixed Inter.
+- **On the UI page**: Chat view → “Page layout” has a switch for each of these and sliders for the list's width, the header picture, the time size, the line spacing and the list's name size; Lists has three new colours (last message, dividing line, open chat background). Everything travels in the UI export. English and Japanese.
+
+### Upstream SimpleX Chat 7.1.8
+- Nothing new: the base is still 7.1.8.
+
 ## 7.1.8+013 — 2026-12-14
 
 Built on upstream **v7.1.8**, the same base as `7.1.8+000`. Builds `+001` to `+012` were the steps of this one line of work and were not released.
