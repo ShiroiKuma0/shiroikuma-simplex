@@ -10,7 +10,7 @@ A fork of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) with **ma
 
 Installs **side-by-side** with official SimpleX Chat (app id `shiroikuma.simplex`).
 
-**📥 Latest release: [`7.1.8+013`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
+**📥 Latest release: [`7.1.8+018`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
 
 </div>
 
@@ -31,6 +31,18 @@ One settings page (first item in Settings; also on long-press of the cog, your a
 ## 👤 Whose message it is, at a glance
 
 Outlined bubbles on the left and on the right look alike, so **every message carries its sender's avatar on its outer side border** — theirs on the left, yours on the right, always a circle. Your own can be **a picture that never leaves the phone**: chosen in the file browser, cut out by moving and zooming, shown on your messages even in incognito chats and sent to nobody. And anyone can get **an avatar of your own making**: one character — a kanji, say — drawn in a font you import, with its size and its circle to taste. It replaces that person's picture everywhere on your device, and they never know.
+
+---
+
+## 🪟 A chat page like 白い熊 GNU Jami
+
+Unfold the phone and **the chat list and the open chat stand side by side**, split by a drag bar you move with a finger. The chat opens under **a big header** — large picture, name, whether the contact is connected and how the chat is encrypted — with **the search field always there**. The message field is a pill; calls and the encryption notice are one thin framed line each; times, names and line spacing take Jami's measured sizes, in Ubuntu, Jami's own font. Every piece has its switch or slider on the UI page.
+
+---
+
+## 🔎 Filters you combine, drag and pin
+
+Over the chat list and the new chat sheet sits **one filter head**: a search field that counts what it found, a share bar of the kinds, a row of what is on, and a fold-under with every filter. Unlike upstream, **filters combine** — groups with unread messages in one of your lists, say — and every chip can be **dragged into order and pinned** to the row.
 
 ---
 
