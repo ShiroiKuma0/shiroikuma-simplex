@@ -21,6 +21,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextRange
 import chat.simplex.common.ui.sk.painterResource
+import chat.simplex.common.ui.sk.SkFilterCount
+import chat.simplex.common.ui.sk.SkFilterDragLayer
+import chat.simplex.common.ui.sk.SkFilterFoldUnder
+import chat.simplex.common.ui.sk.SkFilterRow
+import chat.simplex.common.ui.sk.SkFilterShareBar
+import chat.simplex.common.ui.sk.rememberSkFilterHead
+import chat.simplex.common.ui.sk.skFilterFieldFrame
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -175,8 +182,16 @@ private fun ModalData.NewChatSheetLayout(
     searchChatFilteredBySimplexLink = searchChatFilteredBySimplexLink,
     searchShowingSimplexLink = searchShowingSimplexLink,
     searchText = searchText.value.text,
-    contactChats = allChats
+    contactChats = allChats,
+    skFilters = true,
   )
+  // downstream (shiroikuma): the filter look — share bar of the kinds of contact, the row, the fold-under
+  val head = rememberSkFilterHead("new_chat", listOf("unread", "favorites"))
+  val headModel = rememberSkNewChatHeadModel(allChats)
+  val count = SkFilterCountInfo(filteredContactChats.size, headModel.total, SkNewChatFilter.anythingOn()) { SkNewChatFilter.clear() }
+  @Composable
+  fun HeadShareBar(bubbleAbove: Boolean) =
+    SkFilterShareBar(headModel.states, SkNewChatFilter.kind.value?.name, { k -> SkNewChatFilter.kind.value = SK_CONTACT_KINDS.firstOrNull { it.name == k } }, bubbleAbove = bubbleAbove)
 
   val sectionModifier = Modifier.fillMaxWidth()
   val deletedContactTypes = listOf(ContactType.CHAT_DELETED)
@@ -310,6 +325,8 @@ private fun ModalData.NewChatSheetLayout(
         ) {
           Divider()
           Column(Modifier.consumeWindowInsets(WindowInsets.navigationBars).consumeWindowInsets(PaddingValues(bottom = BottomAppBarHeight * fontSizeSqrtMultiplier))) {
+            if (connectNameCandidate.value == null) SkFilterRow(head, headModel.tokens, headModel.groups, opensUp = true)
+            HeadShareBar(bubbleAbove = true)
             ContactsSearchBar(
               listState = listState,
               searchText = searchText,
@@ -317,6 +334,7 @@ private fun ModalData.NewChatSheetLayout(
               searchChatFilteredBySimplexLink = searchChatFilteredBySimplexLink,
               connectNameCandidate = connectNameCandidate,
               close = close,
+              count = count,
             )
             connectNameCandidate.value?.let { candidate ->
               Divider()
@@ -326,6 +344,7 @@ private fun ModalData.NewChatSheetLayout(
           }
         }
       }
+      if (head.open) item(key = "sk_filter_fold_under") { SkFilterFoldUnder(head, headModel.groups, onClear = { SkNewChatFilter.clear() }) }
       item {
         DeletedChatsItem(actionButtonsOriginal.asReversed())
       }
@@ -408,7 +427,10 @@ private fun ModalData.NewChatSheetLayout(
             searchChatFilteredBySimplexLink = searchChatFilteredBySimplexLink,
             connectNameCandidate = connectNameCandidate,
             close = close,
+            count = count,
           )
+          HeadShareBar(bubbleAbove = false)
+          if (connectNameCandidate.value == null) SkFilterRow(head, headModel.tokens, headModel.groups, opensUp = false)
           connectNameCandidate.value?.let { candidate ->
             Divider()
             ConnectByNameRow(candidate, searchText, connectNameCandidate, close = close)
@@ -416,6 +438,7 @@ private fun ModalData.NewChatSheetLayout(
           Divider()
         }
       }
+      if (head.open) item(key = "sk_filter_fold_under") { SkFilterFoldUnder(head, headModel.groups, onClear = { SkNewChatFilter.clear() }) }
       item {
         DeletedChatsItem(actionButtonsOriginal)
       }
@@ -452,6 +475,7 @@ private fun ModalData.NewChatSheetLayout(
       NonOneHandLazyColumn()
       NavigationBarBackground(oneHandUI.value, true)
     }
+    SkFilterDragLayer(head)
   }
 }
 
@@ -482,10 +506,12 @@ private fun ContactsSearchBar(
   searchChatFilteredBySimplexLink: MutableState<Set<String>>,
   connectNameCandidate: MutableState<String?>,
   close: () -> Unit,
+  count: SkFilterCountInfo? = null,
 ) {
   var focused by remember { mutableStateOf(false) }
 
-  Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+  // downstream (shiroikuma): the filter look's search field — framed, with the count inside at the right
+  Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().skFilterFieldFrame()) {
     val focusRequester = remember { FocusRequester() }
     Icon(
       painterResource(MR.images.ic_search),
@@ -518,15 +544,8 @@ private fun ContactsSearchBar(
       KeyChangeEffect(chatModel.currentRemoteHost.value) {
         hideSearchOnBack()
       }
-    } else {
-      Row {
-        val padding = if (appPlatform.isDesktop) 0.dp else 7.dp
-        if (chatModel.chats.size > 0) {
-          ToggleFilterButton()
-        }
-        Spacer(Modifier.width(padding))
-      }
     }
+    if (count != null) SkFilterCount(count.found, count.total, count.anythingOn, count.clearAll)
     val focusManager = LocalFocusManager.current
     val keyboardState = getKeyboardState()
     LaunchedEffect(keyboardState.value) {
@@ -612,7 +631,8 @@ private fun filteredContactChats(
   searchShowingSimplexLink: State<Boolean>,
   searchChatFilteredBySimplexLink: State<Set<String>>,
   searchText: String,
-  contactChats: List<Chat>
+  contactChats: List<Chat>,
+  skFilters: Boolean = false,
 ): List<Chat> {
   val linkChatIds = searchChatFilteredBySimplexLink.value
   val s = if (searchShowingSimplexLink.value) "" else searchText.trim().lowercase()
@@ -625,7 +645,7 @@ private fun filteredContactChats(
         chat = chat,
         searchText = s,
         showUnreadAndFavorites = showUnreadAndFavorites
-      )
+      ) && (!skFilters || SkNewChatFilter.matches(chat))
     }
   }
     .sortedWith(chatsByTypeComparator)

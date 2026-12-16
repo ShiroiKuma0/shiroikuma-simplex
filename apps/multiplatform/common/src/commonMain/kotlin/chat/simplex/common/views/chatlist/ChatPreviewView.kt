@@ -89,7 +89,7 @@ fun ChatPreviewView(
       cInfo.chatViewName,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      style = MaterialTheme.typography.h3,
+      style = MaterialTheme.typography.h3.copy(fontSize = remember { appPrefs.skListNameSize.state }.value.sp),
       fontWeight = FontWeight.Bold,
       color = color
     )
@@ -239,12 +239,13 @@ fun ChatPreviewView(
         formattedText,
         toggleSecrets = false,
         linkMode = linkMode,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(
-          fontFamily = Inter,
+          fontFamily = MaterialTheme.typography.body1.fontFamily,
+          fontWeight = MaterialTheme.typography.body1.fontWeight,
           fontSize = 15.sp,
-          color = if (isInDarkTheme()) MessagePreviewDark else MessagePreviewLight,
+          color = if (isInDarkTheme()) skRole(SkRole.LIST_PREVIEW) else MessagePreviewLight,
           lineHeight = 21.sp
         ),
         inlineContent = inlineTextContent,
@@ -305,12 +306,13 @@ fun ChatPreviewView(
         toggleSecrets = false,
         linkMode = linkMode,
         senderBold = true,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(
-          fontFamily = Inter,
+          fontFamily = MaterialTheme.typography.body1.fontFamily,
+          fontWeight = MaterialTheme.typography.body1.fontWeight,
           fontSize = 15.sp,
-          color = if (isInDarkTheme()) MessagePreviewDark else MessagePreviewLight,
+          color = if (isInDarkTheme()) skRole(SkRole.LIST_PREVIEW) else MessagePreviewLight,
           lineHeight = 21.sp
         ),
         inlineContent = inlineTextContent,
@@ -445,7 +447,8 @@ fun ChatPreviewView(
             ChatListTimestampView(ts)
           }
         }
-        Row(Modifier.heightIn(min = 46.sp.toDp()).fillMaxWidth()) {
+        // downstream (shiroikuma): one line of preview and no reserved second line, as in Jami
+        Row(Modifier.fillMaxWidth()) {
           Row(Modifier.padding(top = 3.sp.toDp()).weight(1f)) {
             val activeVoicePreview: MutableState<(ActiveVoicePreview)?> = remember(chat.id) { mutableStateOf(null) }
             val chat = activeVoicePreview.value?.chat ?: chat
@@ -485,6 +488,9 @@ fun ChatPreviewView(
 
           Spacer(Modifier.width(8.sp.toDp()))
 
+          // downstream (shiroikuma): the status image (incognito, flags) sits beside the badge
+          // instead of below it, so the row needs no third line
+          chatStatusImage()
           Box(Modifier.widthIn(min = 34.sp.toDp()), contentAlignment = Alignment.TopEnd) {
             val n = chat.chatStats.unreadCount
             val ntfsMode = chat.chatInfo.chatSettings?.enableNtfs
@@ -546,12 +552,6 @@ fun ChatPreviewView(
                   .size(20.sp.toDp())
                   .offset(x = 2.5.sp.toDp())
               )
-            }
-            Box(
-              Modifier.offset(y = 28.sp.toDp()),
-              contentAlignment = Alignment.Center
-            ) {
-              chatStatusImage()
             }
           }
         }

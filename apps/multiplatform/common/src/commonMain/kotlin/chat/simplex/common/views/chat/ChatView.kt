@@ -1030,7 +1030,7 @@ fun ChatLayout(
         val chat = remember { chat }.value
         val chatInfo = chat?.chatInfo
         val oneHandUI = remember { appPrefs.oneHandUI.state }
-        val chatBottomBar = remember { appPrefs.chatBottomBar.state }
+        val chatBottomBar = skChatBottomBarState(chatsCtx.secondaryContextFilter == null)
         val composeViewFocusRequester = remember { if (appPlatform.isDesktop) FocusRequester() else null }
         AdaptingBottomPaddingLayout(Modifier, CHAT_COMPOSE_LAYOUT_ID, composeViewHeight) {
           if (chat != null) {
@@ -1236,6 +1236,10 @@ fun BoxScope.ChatInfoToolbar(
   val showMenu = rememberSaveable { mutableStateOf(false) }
   val showContentFilterMenu = rememberSaveable { mutableStateOf(false) }
   val showCallMenu = rememberSaveable { mutableStateOf(false) }
+  val oneHandUI = remember { appPrefs.oneHandUI.state }
+  val chatBottomBar = skChatBottomBarState(true)
+  // downstream (shiroikuma): the big header with its always-shown search field
+  val skBigHeader = remember { appPrefs.skChatHeaderTop.state }.value && (!oneHandUI.value || !chatBottomBar.value)
 
   val onBackClicked = {
     if (!showSearch.value) {
@@ -1263,7 +1267,7 @@ fun BoxScope.ChatInfoToolbar(
   // Chat-type specific buttons
   when (chatInfo) {
     is ChatInfo.Local -> {
-      barButtons.add {
+      if (!skBigHeader) barButtons.add {
         IconButton(
           {
             showMenu.value = false
@@ -1329,7 +1333,7 @@ fun BoxScope.ChatInfoToolbar(
           }
         }
       }
-      menuItems.add {
+      if (!skBigHeader) menuItems.add {
         ItemAction(stringResource(MR.strings.search_verb), painterResource(MR.images.ic_search), onClick = {
           showMenu.value = false
           showSearch.value = true
@@ -1359,7 +1363,7 @@ fun BoxScope.ChatInfoToolbar(
           }
         }
       }
-      menuItems.add {
+      if (!skBigHeader) menuItems.add {
         ItemAction(stringResource(MR.strings.search_verb), painterResource(MR.images.ic_search), onClick = {
           showMenu.value = false
           showSearch.value = true
@@ -1469,8 +1473,7 @@ fun BoxScope.ChatInfoToolbar(
       }
     }
   }
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
-  val chatBottomBar = remember { appPrefs.chatBottomBar.state }
+  val menuTop = if (skBigHeader) skChatHeaderRowHeight() else AppBarHeight
   val searchTrailingContent: @Composable (() -> Unit)? = if (showContentFilterButton) {{
     IconButton({ showContentFilterMenu.value = true }) {
       Icon(
@@ -1482,7 +1485,16 @@ fun BoxScope.ChatInfoToolbar(
     }
   }} else null
 
-  DefaultAppBar(
+  if (skBigHeader) SkChatHeader(
+    chatInfo = chatInfo,
+    onBack = if (appPlatform.isAndroid) onBackClicked else null,
+    onTitleClick = if (chatInfo is ChatInfo.Local) null else info,
+    showSearch = showSearch,
+    searchPlaceholder = searchPlaceholder,
+    onSearchValueChanged = onSearchValueChanged,
+    searchTrailingContent = searchTrailingContent,
+    buttons = { barButtons.forEach { it() } }
+  ) else DefaultAppBar(
     navigationButton = { if (appPlatform.isAndroid || showSearch.value) { NavigationButtonBack(onBackClicked) }  },
     title = { ChatInfoToolbarTitle(chatInfo) },
     onTitleClick = if (chatInfo is ChatInfo.Local) null else info,
@@ -1504,7 +1516,7 @@ fun BoxScope.ChatInfoToolbar(
         width.value = it.width.toDp()
         if (oneHandUI.value && chatBottomBar.value && (appPlatform.isDesktop || (platform.androidApiLevel ?: 0) >= 30)) height.value = it.height.toDp()
       } },
-      offset = DpOffset(-width.value, if (oneHandUI.value && chatBottomBar.value) -height.value else AppBarHeight)
+      offset = DpOffset(-width.value, if (oneHandUI.value && chatBottomBar.value) -height.value else menuTop)
     ) {
       if (oneHandUI.value && chatBottomBar.value) {
         menuItems.asReversed().forEach { it() }
@@ -1520,7 +1532,7 @@ fun BoxScope.ChatInfoToolbar(
         contentFilterWidth.value = it.width.toDp()
         if (oneHandUI.value && chatBottomBar.value && (appPlatform.isDesktop || (platform.androidApiLevel ?: 0) >= 30)) contentFilterHeight.value = it.height.toDp()
       } },
-      offset = DpOffset(-contentFilterWidth.value, if (oneHandUI.value && chatBottomBar.value) -contentFilterHeight.value else AppBarHeight)
+      offset = DpOffset(-contentFilterWidth.value, if (oneHandUI.value && chatBottomBar.value) -contentFilterHeight.value else menuTop)
     ) {
       val contentFilterMenuItems: List<@Composable () -> Unit> = buildList {
         availableContent.value.forEach { filter ->
@@ -1579,7 +1591,7 @@ fun BoxScope.ChatInfoToolbar(
         callMenuWidth.value = it.width.toDp()
         if (oneHandUI.value && chatBottomBar.value && (appPlatform.isDesktop || (platform.androidApiLevel ?: 0) >= 30)) callMenuHeight.value = it.height.toDp()
       } },
-      offset = DpOffset(-callMenuWidth.value, if (oneHandUI.value && chatBottomBar.value) -callMenuHeight.value else AppBarHeight)
+      offset = DpOffset(-callMenuWidth.value, if (oneHandUI.value && chatBottomBar.value) -callMenuHeight.value else menuTop)
     ) {
       if (chatInfo is ChatInfo.Direct) {
         val callMenuItems: List<@Composable () -> Unit> = buildList {
@@ -1864,7 +1876,7 @@ fun BoxScope.ChatItemsList(
     additionalTopBar = chatsCtx.secondaryContextFilter == null && (reportsCount > 0 || supportUnreadCount > 0)
   )
   val topPaddingToContentPx = rememberUpdatedState(with(LocalDensity.current) { topPaddingToContent.roundToPx() })
-  val numberOfBottomAppBars = numberOfBottomAppBars()
+  val numberOfBottomAppBars = numberOfBottomAppBars(chatsCtx.secondaryContextFilter == null)
 
   /** determines height based on window info and static height of two AppBars. It's needed because in the first graphic frame height of
    * [composeViewHeight] is unknown, but we need to set scroll position for unread messages already so it will be correct before the first frame appears
@@ -2462,7 +2474,7 @@ fun BoxScope.ChatItemsList(
     reverseLayout = true,
     additionalBarOffset = composeViewHeight,
     additionalTopBar = rememberUpdatedState(chatsCtx.secondaryContextFilter == null && (reportsCount > 0 || supportUnreadCount > 0)),
-    chatBottomBar = remember { appPrefs.chatBottomBar.state }
+    chatBottomBar = skChatBottomBarState(chatsCtx.secondaryContextFilter == null)
   ) {
     val mergedItemsValue = mergedItems.value
     itemsIndexed(mergedItemsValue.items, key = { _, merged -> keyForItem(merged.newest().item) }) { index, merged ->
@@ -2948,20 +2960,22 @@ private fun TopEndFloatingButton(
 
 @Composable
 fun topPaddingToContent(chatView: Boolean, additionalTopBar: Boolean = false): Dp {
-  val oneHandUI = remember { appPrefs.oneHandUI.state }
-  val chatBottomBar = remember { appPrefs.chatBottomBar.state }
+  // downstream (shiroikuma): the chat list follows its own one-hand state (top-anchored with two panes)
+  val oneHandUI = if (chatView) remember { appPrefs.oneHandUI.state } else chat.simplex.common.views.chatlist.skListOneHandUI()
+  val chatBottomBar = skChatBottomBarState(chatView)
+  val bigHeader = chatView && remember { appPrefs.skChatHeaderTop.state }.value
   val reportsPadding = if (additionalTopBar) AppBarHeight * fontSizeSqrtMultiplier else 0.dp
   return if (oneHandUI.value && (!chatView || chatBottomBar.value)) {
     WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + reportsPadding
   } else {
-    AppBarHeight * fontSizeSqrtMultiplier + WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + reportsPadding
+    (if (bigHeader) skChatHeaderHeight() else AppBarHeight * fontSizeSqrtMultiplier) + WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + reportsPadding
   }
 }
 
 @Composable
-private fun numberOfBottomAppBars(): Int {
+private fun numberOfBottomAppBars(mainChat: Boolean): Int {
   val oneHandUI = remember { appPrefs.oneHandUI.state }
-  val chatBottomBar = remember { appPrefs.chatBottomBar.state }
+  val chatBottomBar = skChatBottomBarState(mainChat)
   return if (oneHandUI.value && chatBottomBar.value) {
     2
   } else {

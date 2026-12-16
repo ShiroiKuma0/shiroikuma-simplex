@@ -70,7 +70,8 @@ val TERMINAL_HEADER_BOTTOM_GAP = 1.5.sp
 val TERMINAL_META_GAP = 6.sp
 const val TERMINAL_NAME_REPEAT_SECONDS = 450
 const val TERMINAL_HEADING_RATIO = 1.25f
-private const val CHAT_LINE_HEIGHT_RATIO = 22f / 16f
+// downstream (shiroikuma): line spacing of messages, settable (Jami's tighter 1.18 by default)
+private val CHAT_LINE_HEIGHT_RATIO: Float get() = ChatController.appPrefs.skMsgLineHeight.state.value.coerceIn(1f, 1.6f)
 private const val CHAT_LINE_HEIGHT_CONTRAST_SLOPE = 0.1515f
 const val INTER_CAP_HEIGHT = 2048f / 2816f
 const val INTER_LINE_HEIGHT = 3408f / 2816f
