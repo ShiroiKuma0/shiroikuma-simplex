@@ -2,7 +2,7 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
-## Unreleased
+## 7.1.10+000 — 2026-12-19
 
 Built on upstream **v7.1.10** (rebased from v7.1.8; upstream's v7.1.9 lies between). The build counter starts again at `+000`.
 
