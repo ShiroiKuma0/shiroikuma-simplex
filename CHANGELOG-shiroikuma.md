@@ -2,6 +2,20 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## Unreleased
+
+Built on upstream **v7.1.10** (rebased from v7.1.8; upstream's v7.1.9 lies between). The build counter starts again at `+000`.
+
+### 白い熊 SimpleX
+- No change of ours in this sync; the 72 commits of the fork came over without a conflict. The IME-commit-race fix stays: upstream's text field still compares against a stale compose state.
+
+### Upstream SimpleX Chat 7.1.9 – 7.1.10
+- **Groups and channels**: fixes in the core for group members, channel rosters, joining and accepting members, and message batching (#8601). They reach this app through the core library lifted from upstream's release APK.
+- **Core version 7.1.7.0** (#8606).
+- **Badges in Play builds**: “Buy in browser” and the badge investor offer are hidden in Google Play builds, and the hidden offer is also hidden from screen readers (#8563). This app is the F-Droid (`foss`) build, so nothing changes in it.
+- iOS only: the share extension closes from the locked alert instead of crashing (#8586).
+- Version literals: Android 7.1.10 (409), desktop 181; flatpak release entries.
+
 ## 7.1.8+020 — 2026-12-16
 
 Built on upstream **v7.1.8**, the same base as `7.1.8+018`. Build `+019` was a step of this one and was not released.
