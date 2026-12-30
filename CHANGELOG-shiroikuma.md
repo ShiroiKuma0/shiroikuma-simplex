@@ -2,6 +2,37 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## 7.1.10+002 — 2026-12-30
+
+Built on upstream **v7.1.10**, the same base as `7.1.10+000`. Build `+001` (the screenshot link) is part of this one.
+
+### 白い熊 SimpleX
+
+#### Call screens — the poster
+- The look shared by every sister app with calls (白い熊, 2026-12-30, first built in 臨電話). The caller's picture is a **poster**: whole, never cropped, no frame; it runs to the edges and fades into the black ground, with the name over its faded lower end. No picture: a round stand-in. From 600 dp wide (or on its side) the picture stands at the left, and name and buttons in a pane at the right.
+- The text, in order: the name; **which app the call is in** — the app's own launcher icon and name; the profile the call came in on (only when there is more than one); the status, which becomes the **running time** once connected (SimpleX showed none). The encryption and connection line follows, small.
+- **Ringing** (the full-screen call over the lock screen, when “Accept” is chosen there): Silence, Message (declines and opens the conversation), On speaker (answers on the speaker); beneath them Decline (left, red `#D50000`) and Answer (right, green `#00A550`), 78 dp, by a tap. SimpleX cannot block a contact, so Block is left out.
+- **Running**: Mute, Speaker, Video, More; End alone beneath, red. SimpleX has no keypad and no hold. More holds switch camera, the audio outputs beyond earpiece and speaker, and the conversation. A control that is on is filled in the accent with a black icon; off is outlined.
+- The small call panel inside the app names the app too, and its Decline and Answer are filled red and green.
+- UI page → **Call screens**: every colour (ground, name, app, profile, status, labels, controls off and on, Answer, Decline/End, handset) and the sizes of name, app line, status, Answer/Decline/End, the running controls and the small ringing buttons. They travel with the export.
+- Privacy settings are unchanged: with “Show” on the lock screen (upstream's default) the caller is still not named until the app is opened, and a hidden notification preview hides name and picture.
+
+#### Screenshots remember the conversation
+- From build `+001`, see below.
+
+### Upstream SimpleX Chat 7.1.10
+- Nothing new: the base is still 7.1.10.
+
+## 7.1.10+001 — 2026-12-29
+
+Built on upstream **v7.1.10**, the same base as `7.1.10+000`.
+
+### 白い熊 SimpleX
+
+#### Screenshots remember the conversation
+- New automation method `screen_state` on `content://shiroikuma.simplex.automation`: when 自由作業盤 takes a screenshot, the app tells it which conversation is open — `kind` `conversation`, the name as the header shows it, and a link that opens that conversation again. **Never any message text.** The list of chats, settings, an info sheet, a call or the lock screen answer `ERROR:…` (no link); a conversation of a hidden profile or one held incognito answers only `private` `true`.
+- The link `shiroikuma-simplex://chat?user=<profile id>&chat=<chat id>` opens through the main window, so the app lock asks first; a profile or conversation that is gone opens the list of chats, and a hidden profile is never switched to by a link. It only opens — it can send nothing and needs no token.
+
 ## 7.1.10+000 — 2026-12-19
 
 Built on upstream **v7.1.10** (rebased from v7.1.8; upstream's v7.1.9 lies between). The build counter starts again at `+000`.
