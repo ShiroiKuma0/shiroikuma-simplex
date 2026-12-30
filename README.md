@@ -10,7 +10,7 @@ A fork of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) with **ma
 
 Installs **side-by-side** with official SimpleX Chat (app id `shiroikuma.simplex`).
 
-**📥 Latest release: [`7.1.10+002`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
+**📥 Latest release: [`7.2.0-beta.0+000`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
 
 </div>
 
@@ -134,7 +134,7 @@ The launcher icon is restyled into the fork's black/yellow scheme — the Simple
 
 ## 📦 Tracks upstream fast, ships lean
 
-The fork rebases onto every new upstream release — **betas included** — usually days after it ships; this build sits on upstream **7.1.10**. APKs are `arm64-v8a` only and versioned `<upstream>+<build>`, the counter zero-padded to three digits and starting again on every new upstream version (e.g. `7.1.10+000`); the version code is one plain number that rises with every build, so each build installs over the one before. The fork’s own history is in [`CHANGELOG-shiroikuma.md`](CHANGELOG-shiroikuma.md). Since upstream split Android into `google` (Play Billing) and `foss` variants in 7.1, this is a **`foss`** build — no Play dependencies.
+The fork rebases onto every new upstream release — **betas included** — usually days after it ships; this build sits on upstream **7.2.0-beta.0**. APKs are `arm64-v8a` only and versioned `<upstream>+<build>`, the counter zero-padded to three digits and starting again on every new upstream version (e.g. `7.2.0-beta.0+000`, named after upstream’s release tag); the version code is one plain number that rises with every build, so each build installs over the one before. The fork’s own history is in [`CHANGELOG-shiroikuma.md`](CHANGELOG-shiroikuma.md). Since upstream split Android into `google` (Play Billing) and `foss` variants in 7.1, this is a **`foss`** build — no Play dependencies. Since 7.2 the code is shrunk by R8, as upstream’s is: the APK is about 37 MB.
 
 ---
 
