@@ -81,6 +81,14 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
 
+      <!-- downstream (shiroikuma): the link screen_state gives a screenshot — it opens one
+           conversation and can do nothing else (automation/ScreenState.kt) -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="shiroikuma-simplex" android:host="chat" />
+      </intent-filter>
+
       <!-- open simplex:/ connection URI -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />

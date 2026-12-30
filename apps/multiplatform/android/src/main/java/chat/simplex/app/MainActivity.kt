@@ -145,6 +145,8 @@ fun processIntent(intent: Intent?) {
   when (intent?.action) {
     "android.intent.action.VIEW" -> {
       val uri = intent.data
+      // downstream (shiroikuma): the link of a screenshot (screen_state) only opens a conversation
+      if (chat.simplex.app.automation.ScreenState.openIfOurs(uri)) return
       if (uri != null) {
         chatModel.appOpenUrl.value = null to uri.toString()
       } else {
