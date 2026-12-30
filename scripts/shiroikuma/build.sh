@@ -68,7 +68,11 @@ fi
 unzip -q -o "$CACHE/simplex.apk" 'lib/arm64-v8a/*' -d "$WORK"
 LIBS=$MP/common/src/commonMain/cpp/android/libs/arm64-v8a
 mkdir -p "$LIBS"
-cp "$WORK"/lib/arm64-v8a/lib{simplex,support}.so "$LIBS"/
+# libsupport.so is gone from the release since v7.2.0-beta.0 (CMake no longer links it):
+# take it only where the release has it, and never leave a stale one from an older base.
+rm -f "$LIBS"/libsupport.so
+cp "$WORK"/lib/arm64-v8a/libsimplex.so "$LIBS"/
+[ ! -e "$WORK"/lib/arm64-v8a/libsupport.so ] || cp "$WORK"/lib/arm64-v8a/libsupport.so "$LIBS"/
 
 printf 'abi_filter=arm64-v8a\ncompression.level=9\nenable_debuggable=false\n' > "$MP/local.properties"
 
