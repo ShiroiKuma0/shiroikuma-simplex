@@ -248,6 +248,12 @@ private fun UiEximCategory.specs(): List<PrefSpec> = when (this) {
     PrefSpec.Flt("skMsgTimeSize", appPrefs.skMsgTimeSize),
     PrefSpec.Flt("skListNameSize", appPrefs.skListNameSize),
     PrefSpec.Flt("skMsgLineHeight", appPrefs.skMsgLineHeight),
+    PrefSpec.Flt("skCallNameSize", appPrefs.skCallNameSize),
+    PrefSpec.Flt("skCallOriginSize", appPrefs.skCallOriginSize),
+    PrefSpec.Flt("skCallStatusSize", appPrefs.skCallStatusSize),
+    PrefSpec.Flt("skCallDecisionSize", appPrefs.skCallDecisionSize),
+    PrefSpec.Flt("skCallControlSize", appPrefs.skCallControlSize),
+    PrefSpec.Flt("skCallSmallSize", appPrefs.skCallSmallSize),
   )
   UiEximCategory.CHAT_BUBBLES -> listOf(
     PrefSpec.Str("bubbleReceivedBackgroundColor", appPrefs.bubbleReceivedBackgroundColor),

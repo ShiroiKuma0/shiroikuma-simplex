@@ -45,6 +45,7 @@ import chat.simplex.common.platform.*
 import chat.simplex.common.platform.chatModel
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.call.*
+import chat.simplex.common.ui.sk.painterResource as skPainter
 import chat.simplex.common.views.helpers.*
 import chat.simplex.res.*
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -348,6 +349,10 @@ fun IncomingCallLockScreenAlert(invitation: RcvCallInvitation, chatModel: ChatMo
       AppLock.recheckAuthState()
       cm.acceptIncomingCall(invitation = invitation)
     },
+    silence = {
+      ntfManager.cancelCallNotification()
+      SoundPlayer.stop()
+    },
     openApp = {
       val intent = Intent(context, MainActivity::class.java)
         .setAction(NtfManager.OpenChatAction)
@@ -362,6 +367,11 @@ fun IncomingCallLockScreenAlert(invitation: RcvCallInvitation, chatModel: ChatMo
   )
 }
 
+// downstream (shiroikuma): the ringing call as the poster (common views/call/SkCallScreen.kt).
+// Ringing: Silence, Message, On speaker; beneath them Decline (left, red) and Answer (right,
+// green), by a tap. SimpleX cannot block a contact, so Block is left out. Upstream's privacy
+// settings stay as they were: with “Show” on the lock screen (the default) the caller is not
+// named until the app is opened, and a hidden notification preview hides name and picture.
 @Composable
 fun IncomingCallLockScreenAlertLayout(
   invitation: RcvCallInvitation,
@@ -370,35 +380,69 @@ fun IncomingCallLockScreenAlertLayout(
   rejectCall: () -> Unit,
   ignoreCall: () -> Unit,
   acceptCall: () -> Unit,
+  silence: () -> Unit = {},
   openApp: () -> Unit
 ) {
-  Column(
-    Modifier
-      .padding(30.dp)
-      .fillMaxSize(),
-    horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    IncomingCallInfo(invitation, chatModel)
-    Spacer(Modifier.fillMaxHeight().weight(1f))
-    if (callOnLockScreen == CallOnLockScreen.ACCEPT) {
-      if (chatModel.controller.appPrefs.notificationPreviewMode.get() == NotificationPreviewMode.HIDDEN.name) {
-        ProfileImage(size = 160.dp, modifier = Modifier.centeredIn(192.dp))
-      } else {
-        ProfileImage(size = 160.dp, image = invitation.contact.profile.image, icon = invitation.contact.chatIconName, modifier = Modifier.centeredIn(192.dp))
-        Text(invitation.contact.chatViewName, style = MaterialTheme.typography.h2)
-      }
+  val ringing = stringResource(if (invitation.callType.media == CallMediaType.Video) MR.strings.sk_call_ringing_video else MR.strings.sk_call_ringing)
+  val profile = invitation.user.takeIf { chatModel.users.size > 1 && !it.hidden }?.displayName
+  if (callOnLockScreen == CallOnLockScreen.ACCEPT) {
+    val hidden = chatModel.controller.appPrefs.notificationPreviewMode.get() == NotificationPreviewMode.HIDDEN.name
+    val image = if (hidden) null else invitation.contact.profile.image
+    val poster = rememberSkPoster(image)
+    var silenced by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize().background(skCallGround())) {
+      SkCallScreenLayout(
+        aspect = poster?.let { it.width.toFloat() / it.height },
+        pictureHidden = false,
+        picture = { fades ->
+          if (poster != null) SkPoster(poster, fades)
+          else SkStandIn(image, if (hidden) MR.images.ic_account_circle_filled else invitation.contact.chatIconName)
+        },
+        text = {
+          SkCallText(if (hidden) stringResource(MR.strings.sk_call_somebody) else invitation.contact.chatViewName, profile, ringing)
+        },
+        controls = {
+          Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = DEFAULT_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(horizontalArrangement = Arrangement.Center) {
+              SkCallButton(skPainter(MR.images.ic_notifications_off), stringResource(MR.strings.sk_call_silence), SkCallSize.small, on = silenced) {
+                silence()
+                silenced = true
+              }
+              SkCallButton(skPainter(MR.images.ic_chat), stringResource(MR.strings.sk_call_message), SkCallSize.small) {
+                rejectCall()
+                openApp()
+              }
+              SkCallButton(skPainter(MR.images.ic_volume_up), stringResource(MR.strings.sk_call_on_speaker), SkCallSize.small) {
+                SkAnswerOnSpeaker.wanted = true
+                acceptCall()
+              }
+            }
+            Spacer(Modifier.height(24.dp))
+            Row(Modifier.fillMaxWidth().widthIn(max = 420.dp).padding(horizontal = 28.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+              SkCallButton(
+                skPainter(MR.images.ic_call_end_filled), stringResource(MR.strings.sk_call_decline), SkCallSize.decision,
+                fill = skRole(SkRole.CALL_HANGUP), iconTint = skRole(SkRole.CALL_HANDSET), onClick = rejectCall
+              )
+              SkCallButton(
+                skPainter(MR.images.ic_call_filled), stringResource(MR.strings.sk_call_answer), SkCallSize.decision,
+                fill = skRole(SkRole.CALL_ANSWER), iconTint = skRole(SkRole.CALL_HANDSET), onClick = acceptCall
+              )
+            }
+          }
+        }
+      )
+    }
+  } else if (callOnLockScreen == CallOnLockScreen.SHOW) {
+    Column(
+      Modifier.fillMaxSize().background(skCallGround()).padding(30.dp),
+      horizontalAlignment = Alignment.CenterHorizontally
+    ) {
       Spacer(Modifier.fillMaxHeight().weight(1f))
-      Row {
-        LockScreenCallButton(stringResource(MR.strings.reject), painterResource(R.drawable.ic_call_end_filled), SkRed, rejectCall)
-        Spacer(Modifier.size(48.dp))
-        LockScreenCallButton(stringResource(MR.strings.ignore), painterResource(R.drawable.ic_close), MaterialTheme.colors.primary, ignoreCall)
-        Spacer(Modifier.size(48.dp))
-        LockScreenCallButton(stringResource(MR.strings.accept), painterResource(R.drawable.ic_check_filled), SimplexGreen, acceptCall)
-      }
-    } else if (callOnLockScreen == CallOnLockScreen.SHOW) {
-      SimpleXLogo()
-      Text(stringResource(MR.strings.open_simplex_chat_to_accept_call), textAlign = TextAlign.Center, lineHeight = 22.sp)
-      Text(stringResource(MR.strings.allow_accepting_calls_from_lock_screen), textAlign = TextAlign.Center, style = MaterialTheme.typography.body2, lineHeight = 22.sp)
+      Text(ringing, color = skRole(SkRole.CALL_STATUS), fontSize = 22.sp)
+      SkOriginLine(24f)
+      Spacer(Modifier.height(DEFAULT_PADDING))
+      Text(stringResource(MR.strings.open_simplex_chat_to_accept_call), textAlign = TextAlign.Center, lineHeight = 22.sp, color = skRole(SkRole.CALL_NAME))
+      Text(stringResource(MR.strings.allow_accepting_calls_from_lock_screen), textAlign = TextAlign.Center, style = MaterialTheme.typography.body2, lineHeight = 22.sp, color = skRole(SkRole.CALL_PROFILE))
       Spacer(Modifier.fillMaxHeight().weight(1f))
       SimpleButton(text = stringResource(MR.strings.open_verb), icon = painterResource(R.drawable.ic_check_filled), click = openApp)
     }

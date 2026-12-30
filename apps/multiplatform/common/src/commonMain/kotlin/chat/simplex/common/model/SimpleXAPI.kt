@@ -327,6 +327,13 @@ class AppPreferences {
   val skFilterDim = mkFloatPreference(SHARED_PREFS_SK_FILTER_DIM, 38f)
   val skFilterBadge = mkFloatPreference(SHARED_PREFS_SK_FILTER_BADGE, 16f)
   val skFilterChip = mkFloatPreference(SHARED_PREFS_SK_FILTER_CHIP, 30f)
+  // downstream (shiroikuma): the call screens (the poster) — text sizes in sp, button sizes in dp
+  val skCallNameSize = mkFloatPreference(SHARED_PREFS_SK_CALL_NAME_SIZE, 36f)
+  val skCallOriginSize = mkFloatPreference(SHARED_PREFS_SK_CALL_ORIGIN_SIZE, 18f)
+  val skCallStatusSize = mkFloatPreference(SHARED_PREFS_SK_CALL_STATUS_SIZE, 22f)
+  val skCallDecisionSize = mkFloatPreference(SHARED_PREFS_SK_CALL_DECISION_SIZE, 78f)
+  val skCallControlSize = mkFloatPreference(SHARED_PREFS_SK_CALL_CONTROL_SIZE, 64f)
+  val skCallSmallSize = mkFloatPreference(SHARED_PREFS_SK_CALL_SMALL_SIZE, 56f)
   val skFilterPanelFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_PANEL_FRAME, 1.25f)
   // downstream (shiroikuma): the chat page towards the Jami standard (2026-12-16)
   val skTwoPane = mkBoolPreference(SHARED_PREFS_SK_TWO_PANE, true)
@@ -687,6 +694,12 @@ class AppPreferences {
     private const val SHARED_PREFS_SK_FILTER_DIM = "SkFilterDim"
     private const val SHARED_PREFS_SK_FILTER_BADGE = "SkFilterBadge"
     private const val SHARED_PREFS_SK_FILTER_CHIP = "SkFilterChip"
+    private const val SHARED_PREFS_SK_CALL_NAME_SIZE = "SkCallNameSize"
+    private const val SHARED_PREFS_SK_CALL_ORIGIN_SIZE = "SkCallOriginSize"
+    private const val SHARED_PREFS_SK_CALL_STATUS_SIZE = "SkCallStatusSize"
+    private const val SHARED_PREFS_SK_CALL_DECISION_SIZE = "SkCallDecisionSize"
+    private const val SHARED_PREFS_SK_CALL_CONTROL_SIZE = "SkCallControlSize"
+    private const val SHARED_PREFS_SK_CALL_SMALL_SIZE = "SkCallSmallSize"
     private const val SHARED_PREFS_SK_FILTER_PANEL_FRAME = "SkFilterPanelFrame"
     private const val SHARED_PREFS_SK_TWO_PANE = "SkTwoPane"
     private const val SHARED_PREFS_SK_TWO_PANE_LIST = "SkTwoPaneList"

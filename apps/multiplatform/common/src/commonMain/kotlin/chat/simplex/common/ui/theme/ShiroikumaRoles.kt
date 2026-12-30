@@ -30,7 +30,7 @@ import dev.icerock.moko.resources.StringResource
 
 /** Where a role's swatch row sits on the UI page: the section of the item it colours. */
 enum class SkRoleSection {
-  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, FILTERS, PAGE, SCREENS
+  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, FILTERS, CALLS, PAGE, SCREENS
 }
 
 /** What a role's default is computed from: the foundation colours and the roles themselves. */
@@ -155,6 +155,21 @@ enum class SkRole(
   FILTER_TO_ACCEPT("filter_to_accept", SkRoleSection.FILTERS, MR.strings.sk_role_filter_to_accept, { LIME }),
   FILTER_CARDS("filter_cards", SkRoleSection.FILTERS, MR.strings.sk_role_filter_cards, { ORANGE }),
   FILTER_ARCHIVED("filter_archived", SkRoleSection.FILTERS, MR.strings.sk_role_filter_archived, { ROSE }),
+
+  // ---- call screens (the poster, 2026-12-30): the ground, the text, the buttons
+  CALL_GROUND("call_ground", SkRoleSection.CALLS, MR.strings.sk_role_call_ground, { Color(0xFF000000) }),
+  CALL_NAME("call_name", SkRoleSection.CALLS, MR.strings.sk_role_call_name, { text }),
+  CALL_ORIGIN("call_origin", SkRoleSection.CALLS, MR.strings.sk_role_call_origin, { text }),
+  CALL_PROFILE("call_profile", SkRoleSection.CALLS, MR.strings.sk_role_call_profile, { this[DIM_GOLD] }),
+  CALL_STATUS("call_status", SkRoleSection.CALLS, MR.strings.sk_role_call_status, { accent }),
+  CALL_LABEL("call_label", SkRoleSection.CALLS, MR.strings.sk_role_call_label, { text }),
+  CALL_CONTROL_FRAME("call_control_frame", SkRoleSection.CALLS, MR.strings.sk_role_call_control_frame, { accent }),
+  CALL_CONTROL_ICON("call_control_icon", SkRoleSection.CALLS, MR.strings.sk_role_call_control_icon, { accent }),
+  CALL_CONTROL_ON("call_control_on", SkRoleSection.CALLS, MR.strings.sk_role_call_control_on, { accent }),
+  CALL_CONTROL_ON_ICON("call_control_on_icon", SkRoleSection.CALLS, MR.strings.sk_role_call_control_on_icon, { this[CALL_GROUND] }),
+  CALL_ANSWER("call_answer", SkRoleSection.CALLS, MR.strings.sk_role_call_answer, { HEAVY_GREEN }),
+  CALL_HANGUP("call_hangup", SkRoleSection.CALLS, MR.strings.sk_role_call_hangup, { Color(0xFFD50000) }),
+  CALL_HANDSET("call_handset", SkRoleSection.CALLS, MR.strings.sk_role_call_handset, { Color(0xFFFFFFFF) }),
 
   // ---- this page
   PAGE_DIVIDER("page_divider", SkRoleSection.PAGE, MR.strings.sk_role_page_divider, { mix(background, accent, 0.7f) }),

@@ -47,6 +47,8 @@ import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.platform.*
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.helpers.*
+import chat.simplex.common.views.chat.item.ItemAction
+import chat.simplex.common.views.chatlist.openDirectChat
 import chat.simplex.res.*
 import com.google.accompanist.permissions.*
 import dev.icerock.moko.resources.StringResource
@@ -257,6 +259,19 @@ actual fun ActiveCallView() {
       ActiveCallOverlay(call, chatModel, callState.callAudioDeviceManager)
     }
   }
+  // downstream (shiroikuma): “On speaker” on the ringing screen — once the outputs are known
+  if (callState != null) {
+    val mgr = callState.callAudioDeviceManager
+    LaunchedEffect(mgr) {
+      snapshotFlow { mgr.devices.value }.collect { list ->
+        if (!SkAnswerOnSpeaker.wanted) return@collect
+        val speaker = list.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER } ?: return@collect
+        delay(300)
+        mgr.selectDevice(speaker.id)
+        SkAnswerOnSpeaker.wanted = false
+      }
+    }
+  }
   KeyChangeEffect(callState, call?.localMediaSources?.hasVideo) {
     if (call != null && call.hasVideo && callState != null && callState.callAudioDeviceManager.currentDevice.value?.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) {
       // enabling speaker on user action (peer action ignored) and not disabling it again
@@ -336,6 +351,10 @@ private fun dropAudioManagerOverrides() {
   }
 }
 
+// downstream (shiroikuma): the running call as the poster (views/call/SkCallScreen.kt) — the
+// caller's picture whole, then name, this app, the profile and the running time; Mute, Speaker,
+// Video and More, and End alone beneath. SimpleX has no keypad and no hold, so they are left out;
+// what is left goes behind More (switch camera, audio outputs, the conversation).
 @Composable
 private fun ActiveCallOverlayLayout(
   call: Call,
@@ -349,78 +368,84 @@ private fun ActiveCallOverlayLayout(
   toggleSound: () -> Unit,
   flipCamera: () -> Unit
 ) {
-  Column {
-    CallAppBar(
-      title = {
-        if (call.hasVideo) {
-          Text(call.contact.chatViewName, Modifier.offset(x = (-4).dp).padding(end = DEFAULT_PADDING), color = Color(0xFFFFFFD8), style = MaterialTheme.typography.h2, overflow = TextOverflow.Ellipsis, maxLines = 1)
-        }
+  val poster = rememberSkPoster(call.contact.profile.image)
+  val video = call.hasVideo
+  Box(Modifier.fillMaxSize().then(if (video) Modifier else Modifier.background(skCallGround()))) {
+    SkCallScreenLayout(
+      aspect = poster?.let { it.width.toFloat() / it.height },
+      pictureHidden = video,
+      picture = { fades ->
+        if (poster != null) SkPoster(poster, fades) else SkStandIn(call.contact.profile.image, call.contact.chatIconName)
       },
-      onBack = { chatModel.activeCallViewIsCollapsed.value = true }
-    )
-    Column(Modifier.padding(horizontal = DEFAULT_PADDING)) {
-      @Composable
-      fun SelectSoundDevice(size: Dp) {
-        if (devices.size == 2 &&
-          devices.all { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE || it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER } ||
-          currentDevice.value == null ||
-          devices.none { it.id == currentDevice.value?.id }
-        ) {
-          val isSpeaker = currentDevice.value?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-          ToggleSoundButton(enabled, isSpeaker, !call.peerMediaSources.mic, toggleSound, size = size)
-        } else {
-          ExposedDropDownSettingWithIcon(
-            devices.map { Triple(it, if (call.peerMediaSources.mic) it.icon else MR.images.ic_volume_off, if (it.name != null) generalGetString(it.name!!) else it.productName.toString()) },
-            currentDevice,
-            fontSize = 18.sp,
-            boxSize = size,
-            listIconSize = 30.dp,
-            iconColor = Color(0xFFFFFFD8),
-            background = controlButtonsBackground(),
-            minWidth = 300.dp,
-            onSelected = {
-              if (it != null) {
-                selectDevice(it)
-              }
-            }
+      text = {
+        val since = call.connectedAt
+        val status = if (call.callState == CallState.Connected && since != null) skRunningTime(since) else call.callState.text
+        val connInfo = call.connectionInfo
+        val detail = call.encryptionStatus + (if (connInfo == null) "" else " (${connInfo.text})")
+        SkCallText(call.contact.chatViewName, call.userProfile.displayName, status, detail)
+      },
+      controls = {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = DEFAULT_PADDING), horizontalAlignment = Alignment.CenterHorizontally) {
+          DisabledBackgroundCallsButton()
+          SkRunningControls(call, devices, currentDevice, enabled, toggleAudio, selectDevice, toggleVideo, toggleSound, flipCamera)
+          Spacer(Modifier.height(18.dp))
+          SkCallButton(
+            painterResource(MR.images.ic_call_end_filled), stringResource(MR.strings.sk_call_end), SkCallSize.decision,
+            fill = skRole(SkRole.CALL_HANGUP), iconTint = skRole(SkRole.CALL_HANDSET), enabled = enabled, onClick = dismiss
           )
         }
       }
+    )
+    IconButton(onClick = { chatModel.activeCallViewIsCollapsed.value = true }, Modifier.statusBarsPadding().padding(4.dp)) {
+      Icon(painterResource(MR.images.ic_arrow_back_ios_new), stringResource(MR.strings.back), tint = skRole(SkRole.CALL_LABEL))
+    }
+  }
+}
 
-      when (call.hasVideo) {
-        true -> VideoCallInfoView(call)
-        false -> {
-          Spacer(Modifier.fillMaxHeight().weight(1f))
-          Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-          ) {
-            ProfileImage(size = 160.dp, image = call.contact.profile.image, icon = call.contact.chatIconName, modifier = Modifier.centeredIn(192.dp))
-            AudioCallInfoView(call)
+@Composable
+private fun SkRunningControls(
+  call: Call,
+  devices: List<AudioDeviceInfo>,
+  currentDevice: State<AudioDeviceInfo?>,
+  enabled: Boolean,
+  toggleAudio: () -> Unit,
+  selectDevice: (AudioDeviceInfo) -> Unit,
+  toggleVideo: () -> Unit,
+  toggleSound: () -> Unit,
+  flipCamera: () -> Unit
+) {
+  val size = SkCallSize.control
+  val menu = remember { mutableStateOf(false) }
+  val isSpeaker = currentDevice.value?.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+  // the outputs beyond earpiece and speaker (a headset, Bluetooth) are chosen behind More
+  val otherOutputs = devices.any { it.type != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE && it.type != AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+  Row(horizontalArrangement = Arrangement.Center) {
+    SkCallButton(painterResource(MR.images.ic_mic_off), stringResource(MR.strings.sk_call_mute), size, on = !call.localMediaSources.mic, enabled = enabled, onClick = toggleAudio)
+    SkCallButton(painterResource(MR.images.ic_volume_up), stringResource(MR.strings.sk_call_speaker), size, on = isSpeaker, enabled = enabled, onClick = toggleSound)
+    SkCallButton(painterResource(MR.images.ic_videocam), stringResource(MR.strings.sk_call_video), size, on = call.localMediaSources.camera, enabled = enabled, onClick = toggleVideo)
+    Box {
+      SkCallButton(painterResource(MR.images.ic_more_horiz), stringResource(MR.strings.sk_call_more), size, enabled = enabled, onClick = { menu.value = true })
+      DefaultDropdownMenu(menu) {
+        if (call.localMediaSources.camera) {
+          ItemAction(stringResource(MR.strings.sk_call_flip_camera), painterResource(MR.images.ic_flip_camera_android_filled), onClick = {
+            menu.value = false
+            flipCamera()
+          })
+        }
+        if (otherOutputs) {
+          devices.forEach { d ->
+            val label = d.name?.let { generalGetString(it) } ?: d.productName.toString()
+            ItemAction(label, painterResource(d.icon), onClick = {
+              menu.value = false
+              selectDevice(d)
+            })
           }
         }
-      }
-      Box(Modifier.fillMaxWidth().fillMaxHeight().weight(1f), contentAlignment = Alignment.BottomCenter) {
-        DisabledBackgroundCallsButton()
-      }
-
-      BoxWithConstraints(Modifier.navigationBarsPadding().padding(start = 6.dp, end = 6.dp, bottom = DEFAULT_PADDING).align(Alignment.CenterHorizontally)) {
-        val size = ((maxWidth - DEFAULT_PADDING_HALF * 4) / 5).coerceIn(0.dp, 60.dp)
-        // limiting max width for tablets/wide screens, will be displayed in the center
-        val padding = ((min(420.dp, maxWidth) - size * 5) / 4).coerceAtLeast(0.dp)
-        Row(horizontalArrangement = Arrangement.spacedBy(padding), verticalAlignment = Alignment.CenterVertically) {
-          ToggleMicButton(call, enabled, toggleAudio, size = size)
-          SelectSoundDevice(size = size)
-          ControlButton(painterResource(MR.images.ic_call_end_filled), MR.strings.icon_descr_hang_up, enabled = enabled, dismiss, background = SkRed, size = size, iconPaddingPercent = 0.166f)
-          if (call.localMediaSources.camera) {
-            ControlButton(painterResource(MR.images.ic_flip_camera_android_filled), MR.strings.icon_descr_flip_camera, enabled, flipCamera, size = size)
-            ControlButton(painterResource(MR.images.ic_videocam_filled), MR.strings.icon_descr_video_off, enabled, toggleVideo, size = size)
-          } else {
-            Spacer(Modifier.size(size))
-            ControlButton(painterResource(MR.images.ic_videocam_off), MR.strings.icon_descr_video_on, enabled, toggleVideo, size = size)
-          }
-        }
+        ItemAction(stringResource(MR.strings.sk_call_open_chat), painterResource(MR.images.ic_chat), onClick = {
+          menu.value = false
+          chatModel.activeCallViewIsCollapsed.value = true
+          withBGApi { openDirectChat(call.remoteHostId, call.contact.contactId) }
+        })
       }
     }
   }
