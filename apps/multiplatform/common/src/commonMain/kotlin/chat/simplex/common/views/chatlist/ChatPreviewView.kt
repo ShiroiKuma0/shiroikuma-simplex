@@ -536,7 +536,7 @@ fun ChatPreviewView(
                   val onlySilent = chat.chatStats.allUnreadSilent && !chat.chatStats.unreadChat
                   val badgeColor = if (disabled || showNtfsIcon || onlySilent) MaterialTheme.colors.secondary else MaterialTheme.colors.primaryVariant
                   ChatPreviewBadge(badgeColor, outline = onlySilent) {
-                    Text(if (n > 0) unreadCountStr(n) else "", color = if (onlySilent) badgeColor else Color.White, fontSize = 12.sp)
+                    Text(if (n > 0) unreadCountStr(n) else "", color = if (onlySilent) badgeColor else SkOnMedia, fontSize = 12.sp)
                   }
                 }
               }

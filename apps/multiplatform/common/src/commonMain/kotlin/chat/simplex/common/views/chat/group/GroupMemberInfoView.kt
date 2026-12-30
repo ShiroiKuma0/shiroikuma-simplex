@@ -1139,7 +1139,7 @@ fun showBanDialog(title: String, text: AnnotatedString, actions: List<BanDialogA
           AlertManager.shared.hideAlert()
           a.action(duration.value)
         }) {
-          Text(a.title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = Color.Red)
+          Text(a.title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = SkRed)
         }
       }
       SectionItemView({
@@ -1291,7 +1291,7 @@ fun showTypedConfirmationDialog(title: String, text: AnnotatedString, word: Stri
         AlertManager.shared.hideAlert()
         confirm()
       }, disabled = !matches) {
-        Text(confirmText, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = if (matches) Color.Red else MaterialTheme.colors.secondary)
+        Text(confirmText, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = if (matches) SkRed else MaterialTheme.colors.secondary)
       }
       SectionItemView({
         AlertManager.shared.hideAlert()

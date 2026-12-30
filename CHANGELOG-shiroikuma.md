@@ -2,6 +2,36 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## Unreleased
+
+Built on upstream **v7.2.0-beta.0** (rebased from v7.1.10; a pre-release). The build counter starts again at `+000`, and from this build the version is named after upstream's release tag (`7.2.0-beta.0`), not after its version literal (`7.2-beta.0`).
+
+### 白い熊 SimpleX
+- **Smaller app, shrunk by R8**: upstream now shrinks and obfuscates the release code with R8, and this build does the same, our own code included.
+- The build takes the Haskell core from upstream's renamed release asset `simplex-aarch64.apk` (`simplex.apk` for older tags).
+- Our changes follow upstream's reworked code: the bubble text colour now also applies to “Read more”; the accent border stays on every alert dialog, including upstream's new link-handling dialogs; the chat list's filter head keeps upstream's new search for local chats by SimpleX name; the call pill, the sender avatar and the bubble frame follow upstream's new chat layout setting (classic or terminal); the unread filter counts the chats that upstream's own “Unread” filter shows.
+- The new upstream badge banners on the chat list (support ended, renewal) are left out too, with the other “Support SimpleX” pitches.
+- Japanese for all 124 strings upstream added.
+- The IME-commit-race fix stays: upstream's text field still compares against a stale compose state.
+
+### Upstream SimpleX Chat 7.2.0-beta.0
+From upstream's release notes: “Improved group moderation. Playback speed for voice messages. ‘Read more’ for long messages. Mobile apps download and storage size reduced. Performance and stability improvements.”
+- **Block group members** for a set time or forever. A blocked member cannot rejoin or reconnect while blocked (#8073).
+- **“Read more”**: long messages are folded, with a full-screen view (#8553, #8629).
+- **Voice message playback speed**: faster or slower (#8465).
+- **Message priority**: edits can arrive as new messages, and editing has a time limit (#8314).
+- **The chat stays in place** while new messages arrive below; LIVE now sits left of the time, and a bell shows in the unread mark (#8483).
+- **Faster**: less work for each received message, command and chat row; the chat list and account picker are built only while shown; images are decoded once while they stay in memory; the core loads the chat list, switches profiles and pages through long chats faster (#8466, #8490, #8496, #8331).
+- **SimpleX names**: looking up a name, with alerts about registering it (#8220, #8475, #8535).
+- **Database backups** are deleted after 7 days and shown in the database settings (#8514).
+- **Security**: names of received files and links are checked before they are opened (#8187); short link types are validated, and contact info is shown for long addresses and rejected contacts (#8184).
+- **Links**: wallet addresses (`bitcoin:`, `ethereum:`) are shown as links; `simplex:` links work without the slash (#8342, #8306, #8380). The “Open web link” alert has a copy icon (#8509). Markdown files are copied with their line breaks, and the whole file with one button (#8269).
+- **Fixes**: a voice message in a saved draft keeps its recording (#8650); new messages are applied in order with other chat events (#8683); events of a cancelled file transfer no longer cause errors (#8575); fixes for channel relays (#8239, #8633, #8636, #8645).
+- **Core 7.2.0.1** (simplexmq 7.2.0.2), built with GHC 9.14.2 (#8446); faster database encryption using OpenSSL's ARM assembly (#8579); less memory for agent and session IDs (#8611).
+- **Smaller app**: 22.9 MB less, shrunk and obfuscated by R8 (#8594).
+- Desktop, iOS, the names store, the MCP plugin, CI and docs: many changes that do not affect this app.
+- Version literals: Android 7.2-beta.0 (421), desktop 193.
+
 ## 7.1.10+002 — 2026-12-30
 
 Built on upstream **v7.1.10**, the same base as `7.1.10+000`. Build `+001` (the screenshot link) is part of this one.

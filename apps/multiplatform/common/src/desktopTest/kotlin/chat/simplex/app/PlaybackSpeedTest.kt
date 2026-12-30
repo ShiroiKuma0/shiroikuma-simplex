@@ -1,5 +1,6 @@
 package chat.simplex.app
 
+import chat.simplex.common.ui.theme.SkRed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
@@ -338,7 +339,7 @@ class PlaybackSpeedTest {
 
   private fun ComposeUiTest.statusBounds(): List<Int> {
     val pixels = onRoot().captureToImage().toPixelMap()
-    val red = (0 until pixels.width).flatMap { x -> (0 until pixels.height).filter { y -> inks(pixels[x, y], Color.Red) }.map { y -> x to y } }
+    val red = (0 until pixels.width).flatMap { x -> (0 until pixels.height).filter { y -> inks(pixels[x, y], SkRed) }.map { y -> x to y } }
     return if (red.isEmpty()) listOf() else listOf(red.minOf { it.first }, red.maxOf { it.first }, red.minOf { it.second }, red.maxOf { it.second })
   }
 
@@ -379,8 +380,8 @@ class PlaybackSpeedTest {
       }
     })
     fun inked(x: Int, y: Int, ink: Color) = inks(Color(bitmap.getColor(x, y)), ink)
-    val columns = (0 until 402).filter { x -> (0 until 100).any { y -> inked(x, y, Color.Red) } }
-    val rows = (0 until 100).filter { y -> (0 until 402).any { x -> inked(x, y, Color.Red) } }
+    val columns = (0 until 402).filter { x -> (0 until 100).any { y -> inked(x, y, SkRed) } }
+    val rows = (0 until 100).filter { y -> (0 until 402).any { x -> inked(x, y, SkRed) } }
     val speedColumns = (250 until columns.first()).filter { x -> (0 until 100).any { y -> inked(x, y, primary) } }
     return listOf(columns.first(), columns.last(), rows.first(), rows.last()) to speedColumns
   }

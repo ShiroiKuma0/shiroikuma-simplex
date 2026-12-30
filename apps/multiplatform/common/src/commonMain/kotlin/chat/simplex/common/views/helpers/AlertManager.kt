@@ -474,13 +474,14 @@ class AlertManager {
 }
 
 @Composable
-private fun AlertDialogWithUriHandler(onDismissRequest: () -> Unit, title: (@Composable () -> Unit)? = null, buttons: @Composable () -> Unit, shape: Shape, modifier: Modifier = Modifier) {
+private fun AlertDialogWithUriHandler(onDismissRequest: () -> Unit, title: (@Composable () -> Unit)? = null, buttons: @Composable () -> Unit, shape: Shape, backgroundColor: Color = MaterialTheme.colors.surface, modifier: Modifier = Modifier) {
   val uriHandler = LocalUriHandler.current
   AlertDialog(
     onDismissRequest = onDismissRequest,
     title = title,
     buttons = { CompositionLocalProvider(LocalUriHandler provides uriHandler, content = buttons) },
     shape = shape,
+    backgroundColor = backgroundColor,
     modifier = modifier
   )
 }

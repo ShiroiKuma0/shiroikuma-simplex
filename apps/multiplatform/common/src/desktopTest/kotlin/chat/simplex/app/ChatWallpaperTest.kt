@@ -1,5 +1,6 @@
 package chat.simplex.app
 
+import chat.simplex.common.ui.theme.SkRed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -27,7 +28,7 @@ class ChatWallpaperTest {
 
   @Test
   fun wallpaperIsDrawnAgainOnlyWhenItsInputsChange() = runComposeUiTest {
-    val wallpaper = mutableStateOf(AppWallpaper(tint = Color.Red, type = WallpaperType.Preset(PresetWallpaper.CATS.filename, null)))
+    val wallpaper = mutableStateOf(AppWallpaper(tint = SkRed, type = WallpaperType.Preset(PresetWallpaper.CATS.filename, null)))
     val unrelated = mutableStateOf(0)
     var compositions = 0
     var draws = 0

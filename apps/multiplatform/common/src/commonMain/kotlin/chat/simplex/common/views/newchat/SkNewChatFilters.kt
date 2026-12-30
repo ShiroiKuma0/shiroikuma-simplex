@@ -35,7 +35,7 @@ object SkNewChatFilter {
   fun matches(chat: Chat): Boolean {
     val k = kind.value
     if (k != null && chatContactType(chat) != k) return false
-    if (unread.value && !chat.unreadTag) return false
+    if (unread.value && chat.unreadTag == UnreadTag.Read) return false
     return true
   }
 }
@@ -101,7 +101,7 @@ fun rememberSkNewChatHeadModel(allChats: List<Chat>): SkNewChatHeadModel {
     }
   }
   val showItems = listOf(
-    SkFilterItem("unread", stringResource(MR.strings.sk_fl_unread), skRole(SkRole.FILTER_UNREAD), MR.images.ic_mark_chat_unread, allChats.count { it.unreadTag }, on = unread,
+    SkFilterItem("unread", stringResource(MR.strings.sk_fl_unread), skRole(SkRole.FILTER_UNREAD), MR.images.ic_mark_chat_unread, allChats.count { it.unreadTag != UnreadTag.Read }, on = unread,
       note = stringResource(MR.strings.sk_fl_note_unread)) { f.unread.value = !f.unread.value },
     SkFilterItem("favorites", stringResource(MR.strings.chat_list_favorites), skRole(SkRole.FILTER_FAVORITES), MR.images.ic_star,
       allChats.count { it.chatInfo.chatSettings?.favorite == true }, on = favorites,

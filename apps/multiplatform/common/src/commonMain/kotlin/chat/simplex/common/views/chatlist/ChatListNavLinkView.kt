@@ -469,7 +469,7 @@ fun DeleteAndBanAction(showMenu: MutableState<Boolean>, deleteAndBan: () -> Unit
       deleteAndBan()
       showMenu.value = false
     },
-    color = Color.Red
+    color = SkRed
   )
 }
 

@@ -332,7 +332,7 @@ fun ChatItemView(
             }
           }
           // downstream (shiroikuma): the sender's avatar on the outer side border, see SkBorderAvatar.kt
-          val skAvatar = !terminal && skBorderAvatarEligible(cInfo, cItem)
+          val skAvatar = layout != ChatLayoutMode.Terminal && skBorderAvatarEligible(cInfo, cItem)
           val skFramed = skAvatar && skBorderAvatarFramed(cItem, markedDeleted)
           val skTail = if (skFramed && chatItemTailRendered(cItem, itemSeparation.largeGap, revealed.value)) msgTailWidthDp else 0.dp
           SkBubbleWithAvatar(skAvatar, cInfo, cItem, skFramed, skTail, showMemberInfo) {

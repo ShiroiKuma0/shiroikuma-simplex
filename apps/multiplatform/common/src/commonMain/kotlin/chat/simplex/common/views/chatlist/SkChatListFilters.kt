@@ -50,7 +50,7 @@ object SkChatListFilter {
   fun matches(chat: Chat): Boolean {
     val t = type.value
     if (t != null && !presetTagMatchesChat(t, chat.chatInfo, chat.chatStats)) return false
-    if (unread.value && !chat.unreadTag) return false
+    if (unread.value && chat.unreadTag == UnreadTag.Read) return false
     if (favorites.value && chat.chatInfo.chatSettings?.favorite != true) return false
     if (reports.value && chat.chatStats.reportsCount <= 0) return false
     val l = activeLists()
@@ -140,7 +140,7 @@ fun rememberSkChatListHeadModel(allChats: List<Chat>): SkChatListHeadModel {
 
   val reportsCount = base.count { it.chatStats.reportsCount > 0 }
   val showItems = listOfNotNull(
-    SkFilterItem("unread", stringResource(MR.strings.sk_fl_unread), skRole(SkRole.FILTER_UNREAD), MR.images.ic_mark_chat_unread, base.count { it.unreadTag }, on = unread,
+    SkFilterItem("unread", stringResource(MR.strings.sk_fl_unread), skRole(SkRole.FILTER_UNREAD), MR.images.ic_mark_chat_unread, base.count { it.unreadTag != UnreadTag.Read }, on = unread,
       note = stringResource(MR.strings.sk_fl_note_unread)) { f.unread.value = !f.unread.value },
     SkFilterItem("favorites", typeLabel(PresetTagKind.FAVORITES), typeColor(PresetTagKind.FAVORITES), MR.images.ic_star,
       base.count { it.chatInfo.chatSettings?.favorite == true }, on = favorites,

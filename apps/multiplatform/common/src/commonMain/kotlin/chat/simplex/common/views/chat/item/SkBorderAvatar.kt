@@ -66,7 +66,7 @@ fun skBorderAvatarEligible(cInfo: ChatInfo, ci: ChatItem): Boolean {
 fun skBorderAvatarFramed(ci: ChatItem, markedDeleted: Boolean): Boolean {
   if (markedDeleted) return false
   if (ci.content !is CIContent.SndMsgContent && ci.content !is CIContent.RcvMsgContent) return false
-  if (ci.hasQuoteOrHeader) return true
+  if (ci.hasQuoteOrHeader(ChatLayoutMode.Classic)) return true  // the avatar is never drawn in the terminal layout
   val mc = ci.content.msgContent
   return !(mc is MsgContent.MCText && isShortEmoji(ci.content.text)) &&
       !(mc is MsgContent.MCVoice && ci.content.text.isEmpty())

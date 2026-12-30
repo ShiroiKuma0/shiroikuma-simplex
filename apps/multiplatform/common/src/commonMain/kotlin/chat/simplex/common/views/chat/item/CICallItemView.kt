@@ -31,7 +31,7 @@ fun CICallItemView(
 ) {
   val sent = cItem.chatDir.sent
   ItemWithMeta(meta = { CIMetaView(cItem, timedMessagesTTL, showStatus = false, showEdited = false, showViaProxy = false, showTimestamp = showTimestamp) }) { inlineMeta ->
-    if (!LocalTerminalLayout.current && !(status == CICallStatus.Pending && !sent)) {
+    if (LocalChatLayout.current != ChatLayoutMode.Terminal && !(status == CICallStatus.Pending && !sent)) {
       // downstream (shiroikuma): a call is one line in a pill of its own colour — icon, what
       // happened, duration and time — as Jami shows it (2026-12-16)
       val color = callFrameColor(status)

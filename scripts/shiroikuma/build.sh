@@ -3,7 +3,9 @@
 #
 #   scripts/shiroikuma/build.sh
 #
-# Version name : <android.version_name>+<BUILD_NUMBER padded to 3>
+# Version name : <upstream release tag without its "v">+<BUILD_NUMBER padded to 3>
+#                (the tag, never upstream's android.version_name literal: v7.2.0-beta.0 was
+#                tagged with the literal 7.2-beta.0)
 # Version code : FORK_VERSION_CODE
 # Both come from apps/multiplatform/shiroikuma.properties (the values of THIS build)
 # and are raised by one after a successful build; commit them with the next commit.
@@ -27,12 +29,12 @@ KEY_ALIAS=$(prop "$KEYS" keyAlias)
 
 BUILD_NUMBER=$(prop "$NUMBERS" BUILD_NUMBER)
 CODE=$(prop "$NUMBERS" FORK_VERSION_CODE)
-UPSTREAM_NAME=$(prop "$GP" android.version_name)
+BASE_TAG=$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*armv7a*' HEAD)
+UPSTREAM_NAME=${BASE_TAG#v}
 VERSION=$(printf '%s+%03d' "$UPSTREAM_NAME" "$((10#$BUILD_NUMBER))")
 OUT=$HOME/tmp/shiroikuma-simplex_${VERSION}_arm64-v8a.apk
 [ ! -e "$OUT" ] || { echo "refusing: $OUT already exists" >&2; exit 1; }
 
-BASE_TAG=$(git -C "$ROOT" describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*armv7a*' HEAD)
 echo ">>> building $VERSION (code $CODE) on $BASE_TAG"
 
 WORK=$(mktemp -d)
@@ -51,12 +53,16 @@ sed -i -E 's/-Xmx[0-9]+[mg]/-Xmx6g/' "$GP"
 sed -i "s/^android.version_name=.*/android.version_name=$VERSION/" "$GP"
 sed -i "s/^android.version_code=.*/android.version_code=$CODE/" "$GP"
 
-# Haskell core lifted from upstream's release APK (cached per tag).
+# Haskell core lifted from upstream's release APK (cached per tag). The arm64 asset is
+# simplex-aarch64.apk since v7.2.0-beta.0, simplex.apk before it.
 CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/shiroikuma-simplex/$BASE_TAG
 mkdir -p "$CACHE"
 if [ ! -s "$CACHE/simplex.apk" ]; then
-  curl -fL -o "$CACHE/simplex.apk.part" \
-    "https://github.com/simplex-chat/simplex-chat/releases/download/$BASE_TAG/simplex.apk"
+  for ASSET in simplex-aarch64.apk simplex.apk; do
+    curl -fL -o "$CACHE/simplex.apk.part" \
+      "https://github.com/simplex-chat/simplex-chat/releases/download/$BASE_TAG/$ASSET" && break
+  done
+  [ -s "$CACHE/simplex.apk.part" ] || { echo "no arm64 release APK for $BASE_TAG" >&2; exit 1; }
   mv "$CACHE/simplex.apk.part" "$CACHE/simplex.apk"
 fi
 unzip -q -o "$CACHE/simplex.apk" 'lib/arm64-v8a/*' -d "$WORK"

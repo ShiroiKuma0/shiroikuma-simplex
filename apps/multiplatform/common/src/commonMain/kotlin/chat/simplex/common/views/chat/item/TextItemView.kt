@@ -1,5 +1,7 @@
 package chat.simplex.common.views.chat.item
 
+import chat.simplex.common.ui.theme.SkScrim
+import chat.simplex.common.ui.theme.SkRed
 import SectionItemView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -344,7 +346,7 @@ private class FoldedTextNode(
     drawIntoCanvas { it.saveLayer(Size(size.width, bottom).toRect(), Paint()) }
     drawContent()
     drawRect(
-      Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = bottom - fadeHeight, endY = bottom),
+      Brush.verticalGradient(listOf(SkScrim, Color.Transparent), startY = bottom - fadeHeight, endY = bottom),
       topLeft = Offset(0f, bottom - fadeHeight),
       size = Size(size.width, fadeHeight.toFloat()),
       blendMode = BlendMode.DstIn

@@ -26,7 +26,7 @@ import chat.simplex.common.views.call.CallMediaType
 import chat.simplex.common.views.chatlist.*
 import androidx.compose.ui.text.*
 import dev.icerock.moko.resources.StringResource
-import dev.icerock.moko.resources.compose.painterResource
+import chat.simplex.common.ui.sk.painterResource
 import chat.simplex.common.ui.sk.painterResource
 import dev.icerock.moko.resources.compose.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -1264,8 +1264,8 @@ fun DeleteAndBanButton(onClick: () -> Unit) {
     painterResource(MR.images.ic_back_hand),
     stringResource(MR.strings.delete_and_ban),
     click = onClick,
-    textColor = Color.Red,
-    iconColor = Color.Red,
+    textColor = SkRed,
+    iconColor = SkRed,
   )
 }
 

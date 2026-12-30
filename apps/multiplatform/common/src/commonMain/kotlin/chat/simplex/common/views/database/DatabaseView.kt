@@ -305,7 +305,7 @@ fun DatabaseManagementView() {
           ) {
             Text(
               stringResource(MR.strings.delete_database_backup),
-              color = if (operationsDisabled) MaterialTheme.colors.secondary else Color.Red
+              color = if (operationsDisabled) MaterialTheme.colors.secondary else SkRed
             )
           }
         }
