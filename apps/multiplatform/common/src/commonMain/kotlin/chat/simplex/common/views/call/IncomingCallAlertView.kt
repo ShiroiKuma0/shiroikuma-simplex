@@ -58,15 +58,18 @@ fun IncomingCallAlertLayout(
   val color = if (isInDarkTheme()) MaterialTheme.colors.surface else IncomingCallLight
   Column(Modifier.fillMaxWidth().background(color).statusBarsPadding().padding(top = DEFAULT_PADDING, bottom = DEFAULT_PADDING, start = DEFAULT_PADDING, end = 8.dp)) {
     IncomingCallInfo(invitation, chatModel)
+    // downstream (shiroikuma): which app the call is in — its icon and name (the call-screen rule, 2026-12-30)
+    SkOriginLine(15f)
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
       Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
         ProfilePreview(profileOf = invitation.contact, size = 64.dp)
       }
       Row(verticalAlignment = Alignment.CenterVertically) {
-        CallButton(stringResource(MR.strings.reject), painterResource(MR.images.ic_call_end_filled), SkRed, rejectCall)
-        CallButton(stringResource(MR.strings.ignore), painterResource(MR.images.ic_close), MaterialTheme.colors.primary, ignoreCall)
-        CallButton(stringResource(MR.strings.accept), painterResource(MR.images.ic_check_filled), SimplexGreen, acceptCall)
+        // Decline and Answer filled, as on every call screen; Ignore stays outlined
+        SkCallButton(painterResource(MR.images.ic_call_end_filled), stringResource(MR.strings.sk_call_decline), 48.dp, fill = skRole(SkRole.CALL_HANGUP), iconTint = skRole(SkRole.CALL_HANDSET), onClick = rejectCall)
+        SkCallButton(painterResource(MR.images.ic_close), stringResource(MR.strings.ignore), 48.dp, onClick = ignoreCall)
+        SkCallButton(painterResource(MR.images.ic_call_filled), stringResource(MR.strings.sk_call_answer), 48.dp, fill = skRole(SkRole.CALL_ANSWER), iconTint = skRole(SkRole.CALL_HANDSET), onClick = acceptCall)
       }
     }
   }

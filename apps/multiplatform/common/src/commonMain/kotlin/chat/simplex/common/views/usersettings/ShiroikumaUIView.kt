@@ -121,6 +121,7 @@ private val PAGE_SECTIONS: List<PageSection> by lazy {
     PageSection("marks", MR.strings.sk_ui_sec_marks, MR.images.ic_check, SkRole.SECTION_CONTROLS) { RoleRows(SkRoleSection.MARKS) },
     PageSection("lists", MR.strings.sk_ui_sec_lists, MR.images.ic_drag_handle, SkRole.SECTION_FRAME) { RoleRows(SkRoleSection.LISTS) },
     PageSection("filters", MR.strings.sk_ui_sec_filters, MR.images.ic_filter_list, SkRole.SECTION_CONTROLS) { FiltersSection() },
+    PageSection("calls", MR.strings.sk_ui_sec_calls, MR.images.ic_call, SkRole.SECTION_REACH) { CallsSection() },
     PageSection("page", MR.strings.sk_ui_sec_page, MR.images.ic_settings, SkRole.SECTION_BASE) { PageSectionRows() },
     PageSection("diagnostics", MR.strings.sk_ui_sec_diagnostics, MR.images.ic_avg_pace, SkRole.SECTION_WARNING) { DiagnosticsSection() },
     PageSection("screens", MR.strings.sk_ui_sec_screens, MR.images.ic_light_mode, SkRole.SECTION_FRAME) { ScreensSection() },
@@ -774,6 +775,22 @@ private fun PageSectionRows() {
 private fun ScreensSection() {
   UINote(1, tr(MR.strings.sk_ui_screens_note))
   RoleRows(SkRoleSection.SCREENS)
+}
+
+// downstream (shiroikuma): the call screens (views/call/SkCallScreen.kt) — colours, text and button sizes
+@Composable
+private fun CallsSection() {
+  UINote(1, tr(MR.strings.sk_ui_calls_note))
+  RoleRows(SkRoleSection.CALLS)
+  UISubheading(tr(MR.strings.sk_ui_calls_sizes), 1)
+  val sp0: (Float) -> String = { "%.0f sp".format(it) }
+  val dp0: (Float) -> String = { "%.0f dp".format(it) }
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_name_size), appPrefs.skCallNameSize, 20f..56f, format = sp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_origin_size), appPrefs.skCallOriginSize, 12f..30f, format = sp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_status_size), appPrefs.skCallStatusSize, 14f..36f, format = sp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_decision_size), appPrefs.skCallDecisionSize, 48f..100f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_control_size), appPrefs.skCallControlSize, 48f..84f, format = dp0)
+  UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_small_size), appPrefs.skCallSmallSize, 40f..76f, format = dp0)
 }
 
 // downstream (shiroikuma): the filter look (ui/sk/SkFilterHead.kt) — its colours and its measures
