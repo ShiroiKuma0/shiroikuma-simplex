@@ -66,6 +66,8 @@ class AutomationProvider: ContentProvider() {
 
     return when (method) {
       METHOD_DESCRIBE -> ok(describe(ctx))
+      // Which conversation is on the screen, as a link — never any message text (ScreenState).
+      ScreenState.METHOD -> ScreenState.call()
       METHOD_EXPORT -> start(ctx, extras, importing = false)
       METHOD_IMPORT -> start(ctx, extras, importing = true)
       METHOD_CANCEL -> {
