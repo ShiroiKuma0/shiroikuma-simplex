@@ -10,7 +10,7 @@ A fork of [SimpleX Chat](https://github.com/simplex-chat/simplex-chat) with **ma
 
 Installs **side-by-side** with official SimpleX Chat (app id `shiroikuma.simplex`).
 
-**📥 Latest release: [`7.1.10+000`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
+**📥 Latest release: [`7.1.10+002`](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-simplex/releases)
 
 </div>
 
@@ -37,6 +37,12 @@ Outlined bubbles on the left and on the right look alike, so **every message car
 ## 🪟 A chat page like 白い熊 GNU Jami
 
 Unfold the phone and **the chat list and the open chat stand side by side**, split by a drag bar you move with a finger. The chat opens under **a big header** — large picture, name, whether the contact is connected and how the chat is encrypted — with **the search field always there**. The message field is a pill; calls and the encryption notice are one thin framed line each; times, names and line spacing take Jami's measured sizes, in Ubuntu, Jami's own font. Every piece has its switch or slider on the UI page.
+
+---
+
+## 📞 Call screens like a poster
+
+A call shows **the caller's picture whole, never cropped**, running to the edges and fading into black, with the name over its faded end — and beneath it **which app the call is in**, the running time once connected, and big tap buttons: Decline and Answer when it rings (plus Silence, Message and On speaker), Mute, Speaker, Video and More over End once it runs. Unfolded, the picture stands at the left and the buttons in a pane at the right. The same look as the sister apps with calls; every colour and size is a role on the UI page.
 
 ---
 
@@ -73,6 +79,8 @@ It now also **puts the data back**. A content provider exposes describe / export
 The authorization token is therefore **optional now, and off by default** — a pasted secret cannot survive the wipe this feature exists to recover from. Turn 「Use authorization token?」 on and callers must present the token as well; leave it off and a token sent anyway is quietly ignored rather than refused. The master switch stays, so one app can still be closed off entirely.
 
 A running export can also be **stopped from outside**, and stopping it means stopping it: the archive is written under a temporary name and only claims the real one once complete, so a cancelled run leaves the backup directory exactly as it found it — no half-written backup that looks finished. The check runs between the copy buffers of the chat database, not just between categories, so a cancel during a multi-gigabyte export takes effect in milliseconds instead of playing out to the end.
+
+A screenshot taken through 自由作業盤 also **remembers the conversation**: the provider method `screen_state` answers which conversation is on the screen — its name and a link `shiroikuma-simplex://chat?user=…&chat=…` that opens it again — and never any message text. Lists, settings, calls and the lock screen give no link; a hidden profile or an incognito conversation answers only “private”. The link opens through the main window behind the app lock, can send nothing, and falls back to the list of chats when the conversation is gone.
 
 ---
 
