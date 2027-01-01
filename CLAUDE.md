@@ -33,7 +33,7 @@ The repo doesn't ship secrets or installable tooling — these live on the machi
 
 ## Critical gotchas
 
-- **Always pin JDK 21 and flush the Gradle daemon before any gradle command** (the build script does it). Other projects on this machine require different JDKs; the Gradle daemon caches its starting JVM and quietly reuses the wrong one if not flushed first.
+- **Always pin JDK 21 before any gradle command** (the build script does it). Other projects on this machine require different JDKs; Gradle reuses a daemon only when its Java home matches, so pinning `JAVA_HOME` is enough. **Never kill Gradle daemons** (`pkill -f GradleDaemon`, `gradlew --stop`): other chats build at the same time, and their builds would die.
 - **Only `:android:assembleFossRelease` builds** — upstream's task-graph guard makes every aggregate task fail.
 - **Never install over F-Droid official SimpleX** — different signing keys, Android will refuse. The two builds coexist because `applicationId` differs (`chat.simplex.app` vs `shiroikuma.simplex`).
 - **The Haskell core `.so` libs are not committed** — they're lifted from the official release APK at build time. `.gitignore` excludes their target path.

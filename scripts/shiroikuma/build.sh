@@ -41,8 +41,8 @@ WORK=$(mktemp -d)
 cleanup() { git -C "$ROOT" checkout -q -- apps/multiplatform/gradle.properties; rm -rf "$WORK"; }
 trap cleanup EXIT
 
-# JDK 21, and no daemon born under another JDK.
-pkill -f '[G]radleDaemon' || true; sleep 1
+# JDK 21. No daemon is killed: Gradle reuses a daemon only when its Java home matches, so one
+# born under another JDK is never picked up, and a pkill would end every other chat's build.
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
 export PATH=$JAVA_HOME/bin:$PATH
 export ANDROID_HOME=$HOME/android-sdk ANDROID_SDK_ROOT=$HOME/android-sdk
