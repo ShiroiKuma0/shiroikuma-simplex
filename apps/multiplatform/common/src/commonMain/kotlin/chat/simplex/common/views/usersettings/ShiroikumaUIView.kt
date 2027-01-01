@@ -122,6 +122,8 @@ private val PAGE_SECTIONS: List<PageSection> by lazy {
     PageSection("lists", MR.strings.sk_ui_sec_lists, MR.images.ic_drag_handle, SkRole.SECTION_FRAME) { RoleRows(SkRoleSection.LISTS) },
     PageSection("filters", MR.strings.sk_ui_sec_filters, MR.images.ic_filter_list, SkRole.SECTION_CONTROLS) { FiltersSection() },
     PageSection("calls", MR.strings.sk_ui_sec_calls, MR.images.ic_call, SkRole.SECTION_REACH) { CallsSection() },
+    PageSection("files", MR.strings.sk_ui_sec_files, MR.images.ic_folder_open, SkRole.SECTION_CONTROLS) { FilesSection() },
+    PageSection("share", MR.strings.sk_ui_sec_share, MR.images.ic_share, SkRole.SECTION_CONTROLS) { ShareSection() },
     PageSection("page", MR.strings.sk_ui_sec_page, MR.images.ic_settings, SkRole.SECTION_BASE) { PageSectionRows() },
     PageSection("diagnostics", MR.strings.sk_ui_sec_diagnostics, MR.images.ic_avg_pace, SkRole.SECTION_WARNING) { DiagnosticsSection() },
     PageSection("screens", MR.strings.sk_ui_sec_screens, MR.images.ic_light_mode, SkRole.SECTION_FRAME) { ScreensSection() },
@@ -791,6 +793,32 @@ private fun CallsSection() {
   UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_decision_size), appPrefs.skCallDecisionSize, 48f..100f, format = dp0)
   UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_control_size), appPrefs.skCallControlSize, 48f..84f, format = dp0)
   UIFloatSliderRow(2, tr(MR.strings.sk_ui_call_small_size), appPrefs.skCallSmallSize, 40f..76f, format = dp0)
+}
+
+// downstream (shiroikuma): the house file dialog (views/helpers/skfiles) — the tag list of its search and its colours
+@Composable
+private fun FilesSection() {
+  UINote(1, tr(MR.strings.sk_ui_files_note))
+  // the access as it stands; a tap opens Android's page for it
+  skFilesAccess()?.let { granted ->
+    PagePill(1, tr(MR.strings.sk_files_access), tr(if (granted) MR.strings.sk_ui_files_access_on else MR.strings.sk_ui_files_access_off), MR.images.ic_folder_open, opens = !granted) {
+      if (!granted) skFilesAccessGrant()
+    }
+  }
+  val path = skTagListPath()
+  val choose = rememberSkTagListChooser()
+  PagePill(1, tr(MR.strings.sk_ui_tag_list), path.ifEmpty { tr(MR.strings.sk_ui_tag_list_none) } + "\n" + tr(MR.strings.sk_ui_tag_list_desc), MR.images.ic_label, opens = true) {
+    withLongRunningApi { choose() }
+  }
+  if (path.isNotEmpty()) PagePill(1, tr(MR.strings.sk_ui_tag_list_clear), null, MR.images.ic_close) { skTagListClear() }
+  RoleRows(SkRoleSection.FILES)
+}
+
+// downstream (shiroikuma): the share dialog (views/helpers/skshare) — what it is and its colours
+@Composable
+private fun ShareSection() {
+  UINote(1, tr(MR.strings.sk_ui_share_note))
+  RoleRows(SkRoleSection.SHARE)
 }
 
 // downstream (shiroikuma): the filter look (ui/sk/SkFilterHead.kt) — its colours and its measures

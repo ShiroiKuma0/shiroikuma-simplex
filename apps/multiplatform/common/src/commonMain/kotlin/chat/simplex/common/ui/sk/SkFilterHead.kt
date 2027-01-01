@@ -311,6 +311,11 @@ class SkFilterHeadState internal constructor(val screen: String, private val def
     if (moved) save()
   }
 
+  /** A tap on [item]. The chip sees the lifting finger before the drag does: one that was held and never moved says what it does. */
+  internal fun tapped(item: SkFilterItem) {
+    if (dragKey == null) item.onToggle() else { val held = ghost; cancel(); held?.let { showItemHelp(it) } }
+  }
+
   internal fun cancel() {
     dragKey = null
     dragZone = null
@@ -599,7 +604,7 @@ fun SkFilterRow(
         pinned.isNotEmpty() -> pinned.forEach { item ->
           key(item.key) {
             SkFilterChip(
-              item.label, item.color, on = false, onClick = item.onToggle, icon = item.icon, count = item.count,
+              item.label, item.color, on = false, onClick = { head.tapped(item) }, icon = item.icon, count = item.count,
               modifier = Modifier.draggableFilter(head, ZONE_ROW, item.key, item, null, density) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
               },
@@ -701,7 +706,7 @@ fun SkFilterFoldUnder(
           val chip: @Composable (SkFilterItem) -> Unit = { item ->
             key(item.key) {
               SkFilterChip(
-                item.label, item.color, item.on, item.onToggle, icon = item.icon, count = item.count,
+                item.label, item.color, item.on, { if (item.fixed) item.onToggle() else head.tapped(item) }, icon = item.icon, count = item.count,
                 modifier = if (item.fixed) Modifier.onGloballyPositioned { c ->
                   head.bounds[head.boundsKey(group.key, item.key)] = c.boundsInWindow()
                 } else Modifier.draggableFilter(head, group.key, item.key, item, null, density) {

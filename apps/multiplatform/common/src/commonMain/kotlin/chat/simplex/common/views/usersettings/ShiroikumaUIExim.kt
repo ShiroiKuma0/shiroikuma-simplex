@@ -273,6 +273,11 @@ private fun UiEximCategory.specs(): List<PrefSpec> = when (this) {
     PrefSpec.Bool("chatDateBold", appPrefs.chatDateBold),
     PrefSpec.Bool("chatDateUnderline", appPrefs.chatDateUnderline),
     PrefSpec.Flt("callIconScale", appPrefs.callIconScale),
+    // the share dialog: order, hidden apps, direct targets and the edits of the pills
+    PrefSpec.Str("skShareOrder", appPrefs.skShareOrder),
+    PrefSpec.Str("skShareHidden", appPrefs.skShareHidden),
+    PrefSpec.Str("skShareLinks", appPrefs.skShareLinks),
+    PrefSpec.Str("skShareEdits", appPrefs.skShareEdits),
   )
   UiEximCategory.DELIVERY_TICKS -> listOf(
     PrefSpec.Flt("messageTickScale", appPrefs.messageTickScale),

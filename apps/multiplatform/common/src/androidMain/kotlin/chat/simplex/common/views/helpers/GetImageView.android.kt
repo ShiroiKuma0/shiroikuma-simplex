@@ -11,6 +11,8 @@ import android.provider.MediaStore
 import android.util.Base64
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
+import chat.simplex.common.views.helpers.skfiles.rememberSkOpen
+import chat.simplex.common.helpers.toUri
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.CallSuper
@@ -157,6 +159,15 @@ actual fun GetImageBottomSheet(
   }
   val galleryLauncher = rememberLauncherForActivityResult(contract = PickFromGallery(), processPickedImage)
   val galleryLauncherFallback = rememberGetContentLauncher(processPickedImage)
+  // downstream (shiroikuma): the house file dialog where the app may see all files; the sheet closes once it is done
+  val ownGallery = rememberSkOpen(listOf("image/*"), system = {
+    try {
+      galleryLauncher.launch(0)
+    } catch (e: ActivityNotFoundException) {
+      galleryLauncherFallback.launch("image/*")
+    }
+    hideBottomSheet()
+  }, onCancel = hideBottomSheet) { picked -> processPickedImage(picked.firstOrNull()?.toUri()); hideBottomSheet() }
   val cameraLauncher = rememberCameraLauncher(processPickedImage)
   val permissionLauncher = rememberPermissionLauncher { isGranted: Boolean ->
     if (isGranted) {
@@ -195,12 +206,7 @@ actual fun GetImageBottomSheet(
         }
       }
       ActionButton(null, stringResource(MR.strings.from_gallery_button), icon = painterResource(MR.images.ic_image)) {
-        try {
-          galleryLauncher.launch(0)
-        } catch (e: ActivityNotFoundException) {
-          galleryLauncherFallback.launch("image/*")
-        }
-        hideBottomSheet()
+        withLongRunningApi { ownGallery() }
       }
     }
   }

@@ -328,6 +328,12 @@ class AppPreferences {
   // head's measures, settable on the UI page's section “Filters”.
   val skFilterLayout = mkStrPreference(SHARED_PREFS_SK_FILTER_LAYOUT, null)
   val skFilterOpen = mkStrPreference(SHARED_PREFS_SK_FILTER_OPEN, null)
+  // downstream (shiroikuma): the share dialog — the order of its pills, the hidden apps, the direct
+  // targets and the edits of the pills (JSON, views/helpers/skshare/SkShare.kt)
+  val skShareOrder = mkStrPreference("SkShareOrder", null)
+  val skShareHidden = mkStrPreference("SkShareHidden", null)
+  val skShareLinks = mkStrPreference("SkShareLinks", null)
+  val skShareEdits = mkStrPreference("SkShareEdits", null)
   val skFilterWide = mkStrPreference(SHARED_PREFS_SK_FILTER_WIDE, null)
   val skFilterOnFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_ON_FRAME, 3f)
   val skFilterOffFrame = mkFloatPreference(SHARED_PREFS_SK_FILTER_OFF_FRAME, 1.25f)

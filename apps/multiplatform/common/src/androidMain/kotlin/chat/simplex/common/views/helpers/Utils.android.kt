@@ -282,6 +282,8 @@ private fun calculateInSampleSize(options: BitmapFactory.Options, reqWidth: Int,
 }
 
 actual fun getFileName(uri: URI): String? {
+  // downstream (shiroikuma): the house file dialog hands over real paths (file://)
+  skFileOf(uri)?.let { return it.name }
   return try {
     androidAppContext.contentResolver.query(uri.toUri(), null, null, null, null)?.use { cursor ->
       val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
@@ -296,6 +298,7 @@ actual fun getFileName(uri: URI): String? {
 }
 
 actual fun getAppFilePath(uri: URI): String? {
+  skFileOf(uri)?.let { return getAppFilePath(it.name) }
   return androidAppContext.contentResolver.query(uri.toUri(), null, null, null, null)?.use { cursor ->
     val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
     cursor.moveToFirst()
@@ -304,6 +307,7 @@ actual fun getAppFilePath(uri: URI): String? {
 }
 
 actual fun getFileSize(uri: URI): Long? {
+  skFileOf(uri)?.let { return it.length() }
   return androidAppContext.contentResolver.query(uri.toUri(), null, null, null, null)?.use { cursor ->
     val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
     cursor.moveToFirst()
@@ -412,3 +416,6 @@ actual suspend fun hasVideoTrack(uri: URI): Boolean {
 actual fun ByteArray.toBase64StringForPassphrase(): String = Base64.encodeToString(this, Base64.DEFAULT)
 
 actual fun String.toByteArrayFromBase64ForPassphrase(): ByteArray = Base64.decode(this, Base64.DEFAULT)
+
+/** downstream (shiroikuma): the file behind a file:// address, as the house file dialog gives it; null for any other. */
+private fun skFileOf(uri: URI): File? = if (uri.scheme == "file") runCatching { File(uri) }.getOrNull() else null

@@ -7,7 +7,15 @@ import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import java.io.File
+import java.io.FileOutputStream
 import java.io.OutputStream
+import androidx.compose.runtime.State
+import androidx.compose.runtime.rememberUpdatedState
+import chat.simplex.common.views.helpers.skfiles.SkAsk
+import chat.simplex.common.views.helpers.skfiles.SkFileMode
+import chat.simplex.common.views.helpers.skfiles.SkFileRequests
+import chat.simplex.common.views.helpers.skfiles.SkFiles
 
 // downstream (shiroikuma): SAF (DocumentsContract) implementation of the UI-page export directory.
 // Uses DocumentsContract directly instead of androidx.documentfile so no new dependency is needed.
@@ -31,18 +39,24 @@ actual fun rememberDirectoryChooserLauncher(onResult: (String?) -> Unit): Direct
       }
     }
   )
-  return DirectoryChooserLauncher(launcher)
+  val result = rememberUpdatedState(onResult)
+  return DirectoryChooserLauncher(launcher, result)
 }
 
 actual class DirectoryChooserLauncher actual constructor() {
   private lateinit var launcher: ManagedActivityResultLauncher<Uri?, Uri?>
+  private var result: State<(String?) -> Unit>? = null
 
-  constructor(launcher: ManagedActivityResultLauncher<Uri?, Uri?>): this() {
+  constructor(launcher: ManagedActivityResultLauncher<Uri?, Uri?>, result: State<(String?) -> Unit>): this() {
     this.launcher = launcher
+    this.result = result
   }
 
+  // downstream (shiroikuma): the house file dialog where the app may see all files; it hands over a file:// address
   actual suspend fun launch(initialDir: String?) {
-    launcher.launch(initialDir?.let { runCatching { Uri.parse(it) }.getOrNull() })
+    val system = { launcher.launch(initialDir?.let { SkFiles.begin(it) }) }
+    val done = result ?: return system()
+    SkFileRequests.ask(SkAsk(SkFileMode.DIRECTORY, SkFiles.directory(initialDir), system = system) { dir, _ -> done.value(Uri.fromFile(dir).toString()) })
   }
 }
 
@@ -53,7 +67,10 @@ private fun treeDocumentUri(dirUri: String): Uri? = try {
   null
 }
 
-actual fun uiExportDirName(dirUri: String): String? = try {
+/** downstream (shiroikuma): the directory behind a file:// address, as the house file dialog gives it. */
+private fun pathDir(dirUri: String): File? = Uri.parse(dirUri).takeIf { it.scheme == "file" }?.path?.let { File(it) }
+
+actual fun uiExportDirName(dirUri: String): String? = pathDir(dirUri)?.name ?: try {
   val docUri = treeDocumentUri(dirUri) ?: return null
   androidAppContext.contentResolver.query(
     docUri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null
@@ -63,7 +80,9 @@ actual fun uiExportDirName(dirUri: String): String? = try {
   null
 }
 
-actual fun uiExportDirFiles(dirUri: String): List<UiExportFileInfo> = try {
+actual fun uiExportDirFiles(dirUri: String): List<UiExportFileInfo> = pathDir(dirUri)?.let { dir ->
+  dir.listFiles().orEmpty().filter { it.isFile }.map { UiExportFileInfo(name = it.name, lastModified = it.lastModified()) }
+} ?: try {
   val tree = Uri.parse(dirUri)
   val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
   androidAppContext.contentResolver.query(
@@ -89,7 +108,9 @@ actual fun uiExportDirFiles(dirUri: String): List<UiExportFileInfo> = try {
   emptyList()
 }
 
-actual fun uiExportDirCreateFile(dirUri: String, fileName: String): OutputStream? = try {
+actual fun uiExportDirCreateFile(dirUri: String, fileName: String): OutputStream? = pathDir(dirUri)?.let { dir ->
+  runCatching { FileOutputStream(File(dir, fileName)) }.getOrNull()
+} ?: try {
   val parentDocUri = treeDocumentUri(dirUri) ?: return null
   val fileUri = DocumentsContract.createDocument(
     androidAppContext.contentResolver, parentDocUri, "application/zip", fileName
@@ -107,7 +128,14 @@ actual class UiExportPartFile actual constructor(
   private var uri: Uri? = null
   private var committed = false
 
+  private var file: File? = null
+
   actual fun open(): OutputStream {
+    pathDir(dirUri)?.let { dir ->
+      val part = File(dir, fileName + UI_EXPORT_PART_SUFFIX)
+      file = part
+      return FileOutputStream(part)
+    }
     val parentDocUri = treeDocumentUri(dirUri) ?: error("the export directory is no longer reachable")
     // octet-stream, not application/zip: a provider appends the extension its mime implies when
     // the display name doesn't already end in one, which would turn "….zip.part" into
@@ -121,6 +149,11 @@ actual class UiExportPartFile actual constructor(
   }
 
   actual fun commit(): Boolean {
+    file?.let { part ->
+      val to = File(part.parentFile, fileName)
+      committed = part.renameTo(to) || (to.delete() && part.renameTo(to))
+      return committed
+    }
     val u = uri ?: return false
     return try {
       // null means "renamed, same URI"; a refusal arrives as an exception
@@ -134,6 +167,7 @@ actual class UiExportPartFile actual constructor(
   }
 
   actual fun discard() {
+    file?.let { if (!committed) it.delete(); file = null; return }
     val u = uri ?: return
     if (committed) return
     uri = null

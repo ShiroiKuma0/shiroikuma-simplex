@@ -28,6 +28,12 @@ data class OpenDefaultApp(
 )
 
 actual fun ClipboardManager.shareText(text: String) {
+  // downstream (shiroikuma): our own share dialog in place of Android's sheet (black-yellow skill, "Share dialog")
+  chat.simplex.common.views.helpers.skshare.SkShare.open(Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, text).setType("text/plain"))
+}
+
+@Suppress("unused")
+private fun shareTextBySystem(text: String) {
   var text = text
   for (i in 10 downTo 1) {
     try {
@@ -80,7 +86,10 @@ fun openOrShareFile(text: String, fileSource: CryptoFile, justOpen: Boolean, use
       type = mimeType
     }
   }
-  if (useChooser) {
+  if (!justOpen && useChooser) {
+    // downstream (shiroikuma): our own share dialog in place of Android's sheet
+    chat.simplex.common.views.helpers.skshare.SkShare.open(sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+  } else if (useChooser) {
     val shareIntent = Intent.createChooser(sendIntent, null)
     shareIntent.addFlags(FLAG_ACTIVITY_NEW_TASK)
     androidAppContext.startActivity(shareIntent)

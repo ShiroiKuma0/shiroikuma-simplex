@@ -30,7 +30,7 @@ import dev.icerock.moko.resources.StringResource
 
 /** Where a role's swatch row sits on the UI page: the section of the item it colours. */
 enum class SkRoleSection {
-  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, FILTERS, CALLS, PAGE, SCREENS
+  TEXT, BUTTONS, DIALOGS, SWITCHES, MARKS, MENUS, LISTS, FILTERS, CALLS, FILES, SHARE, PAGE, SCREENS
 }
 
 /** What a role's default is computed from: the foundation colours and the roles themselves. */
@@ -170,6 +170,42 @@ enum class SkRole(
   CALL_ANSWER("call_answer", SkRoleSection.CALLS, MR.strings.sk_role_call_answer, { HEAVY_GREEN }),
   CALL_HANGUP("call_hangup", SkRoleSection.CALLS, MR.strings.sk_role_call_hangup, { Color(0xFFD50000) }),
   CALL_HANDSET("call_handset", SkRoleSection.CALLS, MR.strings.sk_role_call_handset, { Color(0xFFFFFFFF) }),
+
+  // ---- the file dialog (views/helpers/skfiles, 2026-12-31): one for every save, open and choice of a directory
+  FILE_SURROUND("file_surround", SkRoleSection.FILES, MR.strings.sk_role_file_surround, { background.copy(alpha = 0.7f) }),
+  FILE_SAVE("file_save", SkRoleSection.FILES, MR.strings.sk_role_file_save, { ORANGE }),
+  FILE_OPEN("file_open", SkRoleSection.FILES, MR.strings.sk_role_file_open, { LIGHT_BLUE }),
+  FILE_DIRECTORY("file_directory", SkRoleSection.FILES, MR.strings.sk_role_file_directory, { HEAVY_BLUE }),
+  FILE_NAME("file_name", SkRoleSection.FILES, MR.strings.sk_role_file_name, { LIGHT_BLUE }),
+  FILE_BOX_FRAME("file_box_frame", SkRoleSection.FILES, MR.strings.sk_role_file_box_frame, { mix(background, accent, 0.7f) }),
+  FILE_MARK("file_mark", SkRoleSection.FILES, MR.strings.sk_role_file_mark, { accent }),
+  FILE_BACK("file_back", SkRoleSection.FILES, MR.strings.sk_role_file_back, { mix(background, accent, 0.55f) }),
+  FILE_TOOL("file_tool", SkRoleSection.FILES, MR.strings.sk_role_file_tool, { accent }),
+  FILE_ROW_LINE("file_row_line", SkRoleSection.FILES, MR.strings.sk_role_file_row_line, { mix(background, accent, 0.3f) }),
+  FILE_GRIP("file_grip", SkRoleSection.FILES, MR.strings.sk_role_file_grip, { accent }),
+  SEARCH_NAME("search_name", SkRoleSection.FILES, MR.strings.sk_role_search_name, { ROSE }),
+  SEARCH_TAGS("search_tags", SkRoleSection.FILES, MR.strings.sk_role_search_tags, { LIGHT_BLUE }),
+  SEARCH_REGEX("search_regex", SkRoleSection.FILES, MR.strings.sk_role_search_regex, { ORANGE }),
+  SEARCH_HOW("search_how", SkRoleSection.FILES, MR.strings.sk_role_search_how, { HEAVY_BLUE }),
+  FOUND_KINDS("found_kinds", SkRoleSection.FILES, MR.strings.sk_role_found_kinds, { HEAVY_BLUE }),
+  FOUND_CODES("found_codes", SkRoleSection.FILES, MR.strings.sk_role_found_codes, { accent }),
+  FOUND_YEARS("found_years", SkRoleSection.FILES, MR.strings.sk_role_found_years, { ORANGE }),
+  FOUND_DIRECTORIES("found_directories", SkRoleSection.FILES, MR.strings.sk_role_found_directories, { Color(0xFFFFFFFF) }),
+  FOUND_PICTURES("found_pictures", SkRoleSection.FILES, MR.strings.sk_role_found_pictures, { LIGHT_BLUE }),
+  FOUND_VIDEOS("found_videos", SkRoleSection.FILES, MR.strings.sk_role_found_videos, { ROSE }),
+  FOUND_AUDIO("found_audio", SkRoleSection.FILES, MR.strings.sk_role_found_audio, { ORANGE }),
+  FOUND_DOCUMENTS("found_documents", SkRoleSection.FILES, MR.strings.sk_role_found_documents, { accent }),
+  FOUND_ARCHIVES("found_archives", SkRoleSection.FILES, MR.strings.sk_role_found_archives, { mix(background, accent, 0.55f) }),
+  FOUND_APPS("found_apps", SkRoleSection.FILES, MR.strings.sk_role_found_apps, { RED }),
+  FOUND_OTHER("found_other", SkRoleSection.FILES, MR.strings.sk_role_found_other, { Color(0xFF9E9E9E) }),
+
+  // ---- the share dialog (black-yellow skill, "Share dialog")
+  SHARE_LINE("share_line", SkRoleSection.SHARE, MR.strings.sk_role_share_line, { mix(background, accent, 0.55f) }),
+  SHARE_GRIP("share_grip", SkRoleSection.SHARE, MR.strings.sk_role_share_grip, { accent }),
+  SHARE_TILE("share_tile", SkRoleSection.SHARE, MR.strings.sk_role_share_tile, { mix(background, accent, 0.55f) }),
+  SHARE_CAUTION("share_caution", SkRoleSection.SHARE, MR.strings.sk_role_share_caution, { ORANGE }),
+  COUNT_TEXT("count_text", SkRoleSection.SHARE, MR.strings.sk_role_count_text, { Color(0xFFC8C800) }),
+  COUNT_GROUND("count_ground", SkRoleSection.SHARE, MR.strings.sk_role_count_ground, { background }),
 
   // ---- this page
   PAGE_DIVIDER("page_divider", SkRoleSection.PAGE, MR.strings.sk_role_page_divider, { mix(background, accent, 0.7f) }),

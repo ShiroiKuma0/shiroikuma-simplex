@@ -85,13 +85,21 @@ actual fun diagShare(files: List<File>) {
     .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     .putExtra(Intent.EXTRA_SUBJECT, "白い熊 Simplex diagnostics")
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-  c.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+  // our own share dialog in place of Android's sheet
+  chat.simplex.common.views.helpers.skshare.SkShare.open(send)
 }
 
 actual fun diagExportInitialDir(): String? =
   DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:tmp").toString()
 
 actual fun diagExportTo(treeUri: String, subdir: String, files: List<File>) {
+  // downstream (shiroikuma): a real path, as the house file dialog gives it
+  Uri.parse(treeUri).takeIf { it.scheme == "file" }?.path?.let { path ->
+    val sub = File(path, subdir)
+    check(sub.mkdirs() || sub.isDirectory) { "the chosen directory is not writable" }
+    for (f in files) f.copyTo(File(sub, f.name), overwrite = true)
+    return
+  }
   val cr = androidAppContext.contentResolver
   val tree = Uri.parse(treeUri)
   val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))

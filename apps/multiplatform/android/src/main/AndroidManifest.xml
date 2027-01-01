@@ -49,6 +49,27 @@
          data door (§2a). Listing only one leaves the other inaudible. -->
     <package android:name="shiroikuma.oyokanri" />
     <package android:name="shiroikuma.jiyusagyoban" />
+    <!-- downstream (shiroikuma): the share dialog lists every app that takes a share, and the
+         apps that offer destinations of their own (black-yellow skill, "Share dialog") -->
+    <intent>
+      <action android:name="android.intent.action.SEND" />
+      <data android:mimeType="*/*" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.SEND_MULTIPLE" />
+      <data android:mimeType="*/*" />
+    </intent>
+    <intent>
+      <action android:name="shiroikuma.action.PICK_SHARE_DESTINATION" />
+    </intent>
+    <!-- the editor of a share pill offers the icon of any installed app -->
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+    </intent>
+    <intent>
+      <action android:name="shiroikuma.action.SEND_TO_DESTINATION" />
+      <data android:mimeType="*/*" />
+    </intent>
   </queries>
 
   <!-- enableOnBackInvokedCallback="false": Activity.onBackPressed() overrides are not called on Android 16+ without it.

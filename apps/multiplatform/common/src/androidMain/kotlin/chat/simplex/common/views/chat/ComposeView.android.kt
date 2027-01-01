@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import chat.simplex.common.views.helpers.skfiles.rememberSkOpen
 import androidx.compose.runtime.*
 import androidx.core.content.ContextCompat
 import chat.simplex.common.helpers.toURI
@@ -41,6 +42,14 @@ actual fun AttachmentSelection(
   val galleryVideoLauncher = rememberLauncherForActivityResult(contract = PickMultipleVideosFromGallery()) { processPickedMedia(it.map { it.toURI() }, null) }
   val galleryVideoLauncherFallback = rememberGetMultipleContentsLauncher { processPickedMedia(it.map { it.toURI() }, null) }
   val filesLauncher = rememberGetContentLauncher { processPickedFile(it?.toURI(), null) }
+  // downstream (shiroikuma): the house file dialog where the app may see all files, Android's pickers otherwise
+  val ownImages = rememberSkOpen(listOf("image/*"), several = true, system = {
+    try { galleryImageLauncher.launch(0) } catch (e: ActivityNotFoundException) { galleryImageLauncherFallback.launch("image/*") }
+  }) { processPickedMedia(it, null) }
+  val ownVideos = rememberSkOpen(listOf("video/*"), several = true, system = {
+    try { galleryVideoLauncher.launch(0) } catch (e: ActivityNotFoundException) { galleryVideoLauncherFallback.launch("video/*") }
+  }) { processPickedMedia(it, null) }
+  val ownFile = rememberSkOpen(listOf("*/*"), system = { filesLauncher.launch("*/*") }) { processPickedFile(it.firstOrNull(), null) }
   LaunchedEffect(attachmentOption.value) {
     when (attachmentOption.value) {
       AttachmentOption.CameraPhoto -> {
@@ -55,23 +64,15 @@ actual fun AttachmentSelection(
         attachmentOption.value = null
       }
       AttachmentOption.GalleryImage -> {
-        try {
-          galleryImageLauncher.launch(0)
-        } catch (e: ActivityNotFoundException) {
-          galleryImageLauncherFallback.launch("image/*")
-        }
+        ownImages()
         attachmentOption.value = null
       }
       AttachmentOption.GalleryVideo -> {
-        try {
-          galleryVideoLauncher.launch(0)
-        } catch (e: ActivityNotFoundException) {
-          galleryVideoLauncherFallback.launch("video/*")
-        }
+        ownVideos()
         attachmentOption.value = null
       }
       AttachmentOption.File -> {
-        filesLauncher.launch("*/*")
+        ownFile()
         attachmentOption.value = null
       }
       else -> {}

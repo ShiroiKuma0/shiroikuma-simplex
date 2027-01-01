@@ -42,6 +42,8 @@ class MainActivity: FragmentActivity() {
     // When call ended and orientation changes, it re-process old intent, it's unneeded.
     // Only needed to be processed on first creation of activity
     if (savedInstanceState == null) {
+      // downstream (shiroikuma): a start by hand checks the access to all files once (the theme's "All files access is requested at the start")
+      chat.simplex.common.views.helpers.skfiles.SkFileRequests.startedByHand = intent?.action == Intent.ACTION_MAIN && intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true
       processNotificationIntent(intent)
       processIntent(intent)
       processExternalIntent(intent)
@@ -56,6 +58,8 @@ class MainActivity: FragmentActivity() {
     enableEdgeToEdge()
     setContent {
       AppScreen()
+      // downstream (shiroikuma): the house file dialog, drawn over everything
+      chat.simplex.common.views.helpers.skfiles.SkFileHost(); chat.simplex.common.views.helpers.skshare.SkShareHost()
     }
     SimplexApp.context.schedulePeriodicServiceRestartWorker()
     SimplexApp.context.schedulePeriodicWakeUp()

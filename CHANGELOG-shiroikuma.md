@@ -2,6 +2,45 @@
 
 The fork’s own releases, newest on top. Upstream’s history is upstream’s `CHANGELOG.md`.
 
+## 7.2.0-beta.0+005 — unreleased
+
+### 白い熊 SimpleX
+- Share-pill editor: violet is no longer among the swatches; eight remain. A pill that has it keeps it.
+- Share dialog: a mail with a fixed receiver shows the direct targets too when it carries a file or a text; the target gets the files, or without files the text, never the address. Only an empty mail shows none.
+- Share dialog: a file out of such a mail goes to the direct target with its own type, not as “message/rfc822”.
+
+## 7.2.0-beta.0+004 — 2026-12-31
+
+### 白い熊 SimpleX
+- **Access to all files is asked for at the start**: every start from the launcher checks it once, on the first screen that is free (after the first-run pages, the app lock and any alert; never over a call, the lock screen or a share). Without it, a dialog asks at once: “Grant” opens Android’s page for this app, “Not now” goes on with Android’s picker and asks again at the next start. There is no “do not ask again” any more.
+- The UI page, section “File dialog”, shows whether the access is granted; a tap grants it.
+- Share dialog: a pill held with a still finger and let go opens its menu.
+- Filters: a chip held with a still finger and let go says what it does, instead of switching its filter.
+- The glyphs of the share-pill editor are read aloud as “Icon 1”, “Icon 2” … in the app’s language.
+
+## 7.2.0-beta.0+003 — 2026-12-31
+
+### 白い熊 SimpleX
+- **Our own share dialog, for every share**: a text, a file of a chat, the diagnostics. Every app that takes what is shared is an outlined pill with its own icon, two columns on a wide screen. Hold and move a pill to change the order; hold and let go for its menu: edit, to the top, to the bottom, reset the order, hide the app. “Add…” is always last: it adds a destination inside another 白い熊 app (a Jami chat, a paired device) as a pill of its own, and brings hidden apps back. The list fades at its ends, with a scroll grip and a floating count; Cancel floats over it.
+- **The editor of a share pill**: a live preview of the pill, its name, its icon (the app’s own, one of 25 glyphs, the icon of any installed app — searched by name or app ID, with 族 for the sister apps — or any picture through the file dialog), its colour (swatches, or any colour with red, green and blue sliders, a hex field and the pill itself as the preview), and whether the colour goes to the frame and the text too. Order, hidden apps, destinations and edits travel in the UI export.
+- The UI page has a new section **Share dialog** with the dialog’s colours.
+- File dialog: while the filters of a search are open on a low screen, the head, the path and the storage bar step aside, so that the list keeps its room. A tap on “Name” takes the tags out of the search, and the next tap on “Tags” brings them back.
+- Japanese for every new string.
+
+## 7.2.0-beta.0+002 — 2026-12-31
+
+### 白い熊 SimpleX
+- File dialog search: a name with two sub-tags of one tag (“a_b a_c”) counts once for “a”, as in 白い熊 書類管理.
+- The build no longer stops every Gradle daemon on the machine before it starts.
+
+## 7.2.0-beta.0+001 — 2026-12-31
+
+### 白い熊 SimpleX
+- **Our own file dialog, for every disk operation**: saving a received file, a database archive, a theme or a UI export; opening a file to send, pictures and videos from the gallery, a profile picture, a wallpaper, a theme, a database or migration archive, a font, an own avatar or a UI import; choosing the export directory of the UI page or of the diagnostics. It is the house dialog of all 白い熊 apps: almost the whole screen, in three forms (save, open, choose a directory), with five looks of the list (columns, one column, compact, tiles, large tiles), the order and the hidden files remembered, the places menu (storages, directories used last, a typed path), a scroll grip, and a search through the open directory and everything below it, by name, by tags or by a regular expression, with the house filters over what is found.
+- It needs access to all files; the first time, the app asks for it. Where it is refused, Android's picker is used as before.
+- The UI page has a new section **File dialog**: the tag list of the search (an Org file all apps share) and the dialog's colours.
+- Japanese for every new string.
+
 ## 7.2.0-beta.0+000 — 2026-12-30
 
 Built on upstream **v7.2.0-beta.0** (rebased from v7.1.10; a pre-release). The build counter starts again at `+000`, and from this build the version is named after upstream's release tag (`7.2.0-beta.0`), not after its version literal (`7.2-beta.0`).
